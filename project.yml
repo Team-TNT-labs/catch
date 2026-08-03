@@ -35,6 +35,10 @@ targets:
       path: Catch/Info.plist
       properties:
         CFBundleDisplayName: Catch
+        # ⚠️ 반드시 여기 선언해 둘 것. 빠뜨리면 xcodegen이 자기 기본값(1.0 / 1)을 써넣어
+        # 재생성할 때마다 버전이 되돌아간다. 실제 값은 아래 MARKETING_VERSION/CURRENT_PROJECT_VERSION 한 곳에서만 고친다.
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
         CFBundleDevelopmentRegion: ko
         CFBundleLocalizations: [ko, en, ja, zh-Hans, es, fr, de]
         UILaunchScreen: {}
@@ -44,7 +48,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tntlabs.catch
-        MARKETING_VERSION: "1.0"
+        MARKETING_VERSION: "1.2.1"   # 사용자에게 보이는 버전(= Android versionName)
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"   # iPhone 전용
         CODE_SIGN_ENTITLEMENTS: Catch/Catch.entitlements
