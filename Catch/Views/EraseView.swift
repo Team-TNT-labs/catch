@@ -11,13 +11,34 @@ struct EraseView: View {
     @State private var working: UIImage           // 지금까지 지운 결과(비트맵)
     @State private var current: [CGPoint] = []     // 진행 중 한 획(이미지 사각형 로컬 좌표)
     @State private var undo: [UIImage] = []        // 되돌리기 스냅샷
-    @State private var brush: CGFloat = 26
+    @State private var sliderPos: CGFloat = 0       // 슬라이더 위치(0...1) — brush의 단일 진실원본
+    @State private var showPreview = true           // 크기 미리보기 원 표시 여부(진입 시 1회 노출)
+    @State private var previewToken = 0             // 지연 숨김의 경합 방지용
+
+    /// 브러시 반지름(pt) 범위. 최소값은 세밀한 다듬기가 가능하도록 작게 잡는다.
+    private static let brushMin: CGFloat = 2
+    private static let brushMax: CGFloat = 56
+
+    /// 브러시 크기 조절을 멈춘 뒤 미리보기 원이 사라지기까지의 시간(ns).
+    private static let previewLingerNs: UInt64 = 900_000_000
+
+    /// 슬라이더 위치(0...1) → 브러시 반지름(pt). 제곱 곡선이라 작은 쪽 눈금이 넓게 퍼져
+    /// 2~10pt 구간을 손가락으로 정확히 집을 수 있다(선형이면 이 구간이 슬라이더의 15%뿐).
+    private static func brush(at t: CGFloat) -> CGFloat { brushMin + (brushMax - brushMin) * t * t }
+
+    /// `brush(at:)`의 역함수.
+    private static func slider(for brush: CGFloat) -> CGFloat {
+        sqrt(min(max((brush - brushMin) / (brushMax - brushMin), 0), 1))
+    }
+
+    private var brush: CGFloat { Self.brush(at: sliderPos) }
 
     init(image: UIImage, onDone: @escaping (UIImage) -> Void, onCancel: @escaping () -> Void) {
         self.image = image
         self.onDone = onDone
         self.onCancel = onCancel
         _working = State(initialValue: image)
+        _sliderPos = State(initialValue: Self.slider(for: 20))
     }
 
     var body: some View {
@@ -38,6 +59,10 @@ struct EraseView: View {
                 }
                 .frame(width: rect.width, height: rect.height)
                 .position(x: rect.midX, y: rect.midY)
+
+                // 미리보기 원은 compositingGroup "밖"에 그린다(안이면 destinationOut 대상이 되어 안 보임).
+                brushPreview
+                    .position(x: rect.midX, y: rect.midY)
 
                 VStack {
                     topBar
@@ -62,6 +87,28 @@ struct EraseView: View {
         }
         .coordinateSpace(name: "edit")
         .ignoresSafeArea()
+        .task { await hidePreviewAfterLinger(token: previewToken) }
+    }
+
+    // MARK: - Brush size preview
+
+    /// 이미지 중앙에 실제 지우개 크기의 원을 띄워 크기를 미리 확인시킨다.
+    /// 밝은 사진/어두운 사진 모두에서 보이도록 검은 테두리 + 흰 테두리 이중선.
+    private var brushPreview: some View {
+        Circle()
+            .fill(.white.opacity(0.16))
+            .overlay(Circle().strokeBorder(.black.opacity(0.55), lineWidth: 3))
+            .overlay(Circle().strokeBorder(.white.opacity(0.95), lineWidth: 1.5))
+            .frame(width: brush * 2, height: brush * 2)
+            .opacity(showPreview ? 1 : 0)
+            .animation(.easeOut(duration: 0.18), value: showPreview)
+            .allowsHitTesting(false)
+    }
+
+    /// 조절을 멈춘 뒤 잠시 두었다가 숨긴다. 그 사이 새 조절이 시작되면(token 변경) 무시.
+    private func hidePreviewAfterLinger(token: Int) async {
+        try? await Task.sleep(nanoseconds: Self.previewLingerNs)
+        if token == previewToken { showPreview = false }
     }
 
     // MARK: - Drawing
@@ -129,8 +176,18 @@ struct EraseView: View {
 
     private func bottomBar(displayWidth: CGFloat) -> some View {
         HStack(spacing: 14) {
-            Image(systemName: "circle.fill").font(.system(size: 10)).foregroundStyle(.white.opacity(0.7))
-            Slider(value: $brush, in: 12...56).tint(Theme.lime)
+            // 슬라이더 왼쪽 끝(최소 크기) 힌트 — 실제 최소 지름과 같은 크기.
+            Circle().fill(.white.opacity(0.7)).frame(width: Self.brushMin * 2, height: Self.brushMin * 2)
+            Slider(value: $sliderPos, in: 0...1, onEditingChanged: { editing in
+                if editing {
+                    previewToken &+= 1
+                    showPreview = true
+                } else {
+                    let token = previewToken
+                    Task { await hidePreviewAfterLinger(token: token) }
+                }
+            })
+            .tint(Theme.lime)
             Button {
                 onDone(working)
             } label: {
