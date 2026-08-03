@@ -14,6 +14,11 @@ final class CameraFlowModel: ObservableObject {
     private let remover = BackgroundRemovalService()
     private let repo = CatchRepository.shared
 
+    /// 화면에 보이는 프리뷰 프레임의 가로/세로 비율. 촬영 결과를 여기에 맞춰 잘라낸다.
+    /// View의 @State가 아니라 모델이 들고 있는다 — CameraFlowView는 body 재평가가 보장되지 않는다(아래 주석).
+    /// 기본값은 센서 기본 비율(3:4)이라 측정 전에 찍혀도 지금과 같은 결과가 나온다.
+    var previewAspect: CGFloat = 3.0 / 4.0
+
     var isCapturing: Bool { captured != nil }
 
     /// 셔터: 촬영 → 즉시 스캔 화면 전환 → 백그라운드 누끼.
@@ -22,7 +27,8 @@ final class CameraFlowModel: ObservableObject {
         withAnimation(.easeOut(duration: 0.35).delay(0.05)) { flash = false }
         Task {
             do {
-                let photo = try await camera.capturePhoto()
+                // 화면에 보이던 프레임대로 잘라낸 뒤 누끼를 돌린다(보이는 대로 찍히고, 그 안에서 인식).
+                let photo = try await camera.capturePhoto().centerCropped(toAspect: previewAspect)
                 withAnimation(.easeInOut(duration: 0.2)) { captured = photo }
                 cutout = try await remover.removeBackground(from: photo)
             } catch BackgroundRemovalError.noSubject {
@@ -108,6 +114,15 @@ struct CameraFlowView: View {
                 RoundedRectangle(cornerRadius: 28, style: .continuous)
                     .strokeBorder(Theme.lime, lineWidth: 2)
             )
+            // 촬영 결과를 이 프레임 비율로 잘라내기 위해 실제 표시 크기를 알려준다.
+            // (padding보다 앞이라 여기서 읽는 크기가 곧 프리뷰 박스 크기.)
+            .background {
+                GeometryReader { proxy in
+                    Color.clear
+                        .onAppear { report(proxy.size) }
+                        .onChange(of: proxy.size) { _, size in report(size) }
+                }
+            }
             .padding(.horizontal, 12)
             .padding(.top, deviceSafeAreaTop)   // 노치/다이나믹아일랜드 아래로
             .padding(.bottom, 118)
@@ -152,13 +167,20 @@ struct CameraFlowView: View {
         }
     }
 
+    /// 프리뷰 프레임 크기를 모델에 반영(촬영 크롭 기준).
+    private func report(_ size: CGSize) {
+        guard size.width > 0, size.height > 0 else { return }
+        flow.previewAspect = size.width / size.height
+    }
+
     private var deniedView: some View {
         VStack(spacing: 20) {
             Image(systemName: "camera.metering.none").font(.system(size: 48)).foregroundStyle(.white.opacity(0.7))
             Text("카메라 권한이 필요해요").font(.title3.bold()).foregroundStyle(.white)
+            // 악센트가 연한 라임이라 기본 흰 글씨는 거의 안 보인다(앱의 다른 라임 버튼도 검정 글씨).
             Button("설정 열기") {
                 if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-            }.buttonStyle(.borderedProminent).tint(Theme.coral)
+            }.buttonStyle(.borderedProminent).tint(Theme.coral).foregroundStyle(.black)
             Button("닫기") { onClose() }.foregroundStyle(.white.opacity(0.7))
         }.padding()
     }
@@ -168,7 +190,7 @@ struct CameraFlowView: View {
             Image(systemName: "exclamationmark.triangle").font(.system(size: 44)).foregroundStyle(.white.opacity(0.7))
             Text("카메라를 시작할 수 없어요").font(.title3.bold()).foregroundStyle(.white)
             Button("다시 시도") { Task { await camera.prepare() } }
-                .buttonStyle(.borderedProminent).tint(Theme.coral)
+                .buttonStyle(.borderedProminent).tint(Theme.coral).foregroundStyle(.black)
             Button("닫기") { onClose() }.foregroundStyle(.white.opacity(0.7))
         }.padding()
     }

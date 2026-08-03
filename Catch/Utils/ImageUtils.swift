@@ -122,6 +122,25 @@ extension UIImage {
         }
     }
 
+    /// 화면에 보이던 프리뷰 비율(가로/세로)에 맞춰 가운데를 잘라낸다.
+    /// `resizeAspectFill` 프리뷰가 잘라내 보여주던 영역과 같은 결과 → 찍은 대로 나온다.
+    func centerCropped(toAspect aspect: CGFloat) -> UIImage {
+        guard aspect > 0 else { return self }
+        // EXIF 회전을 먼저 픽셀에 반영해야 화면과 같은 축으로 잘린다.
+        let base = orientationNormalized()
+        guard let cg = base.cgImage, cg.width > 0, cg.height > 0 else { return base }
+        let w = CGFloat(cg.width), h = CGFloat(cg.height)
+        let current = w / h
+        guard abs(current - aspect) >= 0.001 else { return base }
+        // 프리뷰가 더 홀쭉하면 좌우를, 더 납작하면 위아래를 잘라낸다.
+        let cw = current > aspect ? min(w, (h * aspect).rounded()) : w
+        let ch = current > aspect ? h : min(h, (w / aspect).rounded())
+        let rect = CGRect(x: ((w - cw) / 2).rounded(.down), y: ((h - ch) / 2).rounded(.down),
+                          width: cw, height: ch)
+        guard let cropped = cg.cropping(to: rect) else { return base }
+        return UIImage(cgImage: cropped, scale: base.scale, orientation: .up)
+    }
+
     /// 가운데 정사각형으로 크롭(아바타용).
     func squareCropped() -> UIImage {
         guard let cg = cgImage else { return self }
