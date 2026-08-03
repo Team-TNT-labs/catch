@@ -6,6 +6,7 @@ struct MainContainerView: View {
     @EnvironmentObject private var auth: AuthService
     @EnvironmentObject private var pro: ProStore
     @EnvironmentObject private var locales: LocaleManager
+    @Environment(\.requestReview) private var requestReview
     @StateObject private var holder = SceneHolder()
     @StateObject private var camera = CameraController()
     // 촬영 플로우 상태는 컨테이너가 소유 — 페이저 자식 뷰 갱신이 막히지 않도록.
@@ -70,6 +71,7 @@ struct MainContainerView: View {
                         flow.catchSticker(image) { c in
                             Task { await holder.add(c) }
                             goTo(.jar)
+                            askReviewIfEarned()
                         }
                     },
                     onRetake: { flow.reset() }
@@ -170,5 +172,16 @@ struct MainContainerView: View {
 
     private func goTo(_ m: CatchMode) {
         withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) { page = m }
+    }
+
+    /// 스티커를 처음 4개 모은 순간 딱 한 번 리뷰를 청한다(조건 판단은 ReviewPrompter).
+    /// 스티커가 항아리에 떨어지는 연출이 끝난 뒤에 띄운다 — 전환과 겹치면 둘 다 망친다.
+    private func askReviewIfEarned() {
+        Task { @MainActor in
+            let count = CatchRepository.shared.localCatches().count
+            guard ReviewPrompter.shouldRequestAfterCatch(stickerCount: count) else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            requestReview()
+        }
     }
 }
