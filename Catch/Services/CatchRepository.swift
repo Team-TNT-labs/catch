@@ -19,16 +19,41 @@ final class CatchRepository {
     private let bucket = "stickers"
     private let fm = FileManager.default
 
-    private var cacheDir: URL {
-        let base = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+    /// 스티커 이미지 영속 저장소(Application Support — 시스템이 지우지 않고 iCloud 백업 포함).
+    /// 과거 버전은 Caches에 저장해 OS 캐시 정리·기기 이전 때 이미지만 소실됐다 — 남은 파일은 최초 접근 시 이관.
+    private var imagesDir: URL {
+        let base = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("catchimages", isDirectory: true)
         if !fm.fileExists(atPath: base.path) {
             try? fm.createDirectory(at: base, withIntermediateDirectories: true)
         }
+        migrateLegacyCacheIfNeeded(into: base)
         return base
     }
-    private func cacheURL(_ path: String) -> URL {
-        cacheDir.appendingPathComponent(path.replacingOccurrences(of: "/", with: "_"))
+
+    private var legacyCacheMigrated = false
+    private func migrateLegacyCacheIfNeeded(into dest: URL) {
+        guard !legacyCacheMigrated else { return }
+        legacyCacheMigrated = true
+        let legacy = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("catchimages", isDirectory: true)
+        guard let files = try? fm.contentsOfDirectory(at: legacy, includingPropertiesForKeys: nil) else { return }
+        for f in files {
+            let to = dest.appendingPathComponent(f.lastPathComponent)
+            if fm.fileExists(atPath: to.path) {
+                try? fm.removeItem(at: f)
+            } else {
+                try? fm.moveItem(at: f, to: to)
+            }
+        }
+        // 이동 실패분이 남아 있으면 다음 실행에서 재시도하도록 디렉터리를 남겨둔다.
+        if (try? fm.contentsOfDirectory(atPath: legacy.path))?.isEmpty == true {
+            try? fm.removeItem(at: legacy)
+        }
+    }
+
+    private func imageURL(_ path: String) -> URL {
+        imagesDir.appendingPathComponent(path.replacingOccurrences(of: "/", with: "_"))
     }
 
     // 로컬 매니페스트(내 모든 캐치)
@@ -71,8 +96,8 @@ final class CatchRepository {
 
         // 무거운 정규화·트림·PNG 인코딩은 백그라운드에서(메인스레드 블로킹 → 촬영 멈칫 방지).
         let encoded = try await Self.encode(image)
-        try? encoded.full.write(to: cacheURL(imagePath))
-        try? encoded.body.write(to: cacheURL(bodyPath))
+        try? encoded.full.write(to: imageURL(imagePath))
+        try? encoded.body.write(to: imageURL(bodyPath))
 
         // 로컬-퍼스트: 그룹에 넣기 전까진 업로드하지 않는다(혼자 모으는 건 전부 로컬).
         let cloud = CloudCatch(id: id, ownerId: uid, folderId: nil, groupId: nil,
@@ -98,11 +123,11 @@ final class CatchRepository {
     // MARK: - 백그라운드 업로드
     @discardableResult
     private func sync(_ c: CloudCatch) async -> Bool {
-        guard let png = try? Data(contentsOf: cacheURL(c.imagePath)) else { return false }
+        guard let png = try? Data(contentsOf: imageURL(c.imagePath)) else { return false }
         let opts = FileOptions(contentType: "image/png", upsert: true)
         do {
             try await Supa.client.storage.from(bucket).upload(c.imagePath, data: png, options: opts)
-            if let bp = c.bodyPath, let bodyPng = try? Data(contentsOf: cacheURL(bp)) {
+            if let bp = c.bodyPath, let bodyPng = try? Data(contentsOf: imageURL(bp)) {
                 try? await Supa.client.storage.from(bucket).upload(bp, data: bodyPng, options: opts)
             }
             let payload = CatchInsert(id: c.id.uuidString.lowercased(),
@@ -171,7 +196,7 @@ final class CatchRepository {
 
     // MARK: - Images (로컬 캐시 우선)
     func image(at path: String) async -> UIImage? {
-        let url = cacheURL(path)
+        let url = imageURL(path)
         if let data = try? Data(contentsOf: url), let img = UIImage(data: data) { return img }
         guard let data = try? await Supa.client.storage.from(bucket).download(path: path) else { return nil }
         try? data.write(to: url)
@@ -190,7 +215,7 @@ final class CatchRepository {
         var paths = [c.imagePath]
         if let bp = c.bodyPath { paths.append(bp) }
         _ = try? await Supa.client.storage.from(bucket).remove(paths: paths)
-        for p in paths { try? fm.removeItem(at: cacheURL(p)) }
+        for p in paths { try? fm.removeItem(at: imageURL(p)) }
     }
 
     // MARK: - Caption(title)
@@ -271,7 +296,7 @@ final class CatchRepository {
         var images: [String: String] = [:]
         for c in catches {
             for path in [c.imagePath, c.bodyPath].compactMap({ $0 }) where images[path] == nil {
-                if let d = try? Data(contentsOf: cacheURL(path)) { images[path] = d.base64EncodedString() }
+                if let d = try? Data(contentsOf: imageURL(path)) { images[path] = d.base64EncodedString() }
             }
         }
         return try? JSONEncoder().encode(BackupBundle(catches: catches, folders: folders, images: images))
@@ -282,7 +307,7 @@ final class CatchRepository {
     func importBackup(_ data: Data) async -> Bool {
         guard let bundle = try? JSONDecoder().decode(BackupBundle.self, from: data) else { return false }
         for (path, b64) in bundle.images {
-            if let d = Data(base64Encoded: b64) { try? d.write(to: cacheURL(path)) }
+            if let d = Data(base64Encoded: b64) { try? d.write(to: imageURL(path)) }
         }
         var local = loadLocal()
         let existing = Set(local.map { $0.cloud.id })
