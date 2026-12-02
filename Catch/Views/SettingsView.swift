@@ -26,6 +26,8 @@ struct SettingsView: View {
     @State private var showImport = false
     @State private var exportData: Data?
     @State private var backupWorking = false
+    @State private var missingCount = CatchRepository.shared.missingImageCount()
+    @State private var confirmCleanup = false
 
     var body: some View {
         NavigationStack {
@@ -116,6 +118,19 @@ struct SettingsView: View {
                         }
                     }
 
+                    // ── 복구 불가 항목 정리(있을 때만)
+                    if missingCount > 0 {
+                        Section {
+                            Button(role: .destructive) { confirmCleanup = true } label: {
+                                Label("사진이 없는 스티커 \(missingCount)개 정리", systemImage: "trash")
+                            }
+                            .listRowBackground(Theme.surface.opacity(0.5))
+                        } header: { Text("정리").foregroundStyle(Theme.muted) } footer: {
+                            Text("예전 서버에만 있던 스티커예요. 사진을 되살릴 수 없어 목록에서만 지웁니다. 사진이 남아 있는 스티커는 그대로예요.")
+                                .foregroundStyle(Theme.muted)
+                        }
+                    }
+
                     // ── 개발자 소개
                     Section {
                         NavigationLink {
@@ -132,6 +147,15 @@ struct SettingsView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("완료") { dismiss() }.foregroundStyle(Theme.lime)
                 }
+            }
+            .confirmationDialog("사진이 없는 스티커 \(missingCount)개를 목록에서 지울까요?",
+                                isPresented: $confirmCleanup, titleVisibility: .visible) {
+                Button("지우기", role: .destructive) {
+                    CatchRepository.shared.removeMissingImageEntries()
+                    missingCount = CatchRepository.shared.missingImageCount()
+                    onRestore()
+                }
+                Button("취소", role: .cancel) {}
             }
             .sheet(isPresented: $showPaywall) {
                 PaywallView().environmentObject(pro).environment(\.locale, locales.locale).id(locales.refresh)

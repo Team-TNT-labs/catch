@@ -1,22 +1,20 @@
 import UIKit
-import Supabase
 
-enum CatchError: Error { case encodingFailed, notAuthed }
+enum CatchError: Error { case encodingFailed }
 
-/// 로컬 매니페스트 엔트리(동기화 여부 포함).
+/// 로컬 매니페스트 엔트리.
+/// `synced`는 서버가 있던 시절의 필드 — 기존 mine.json을 그대로 읽기 위해 남겨 둔다(쓰지 않음).
 private struct LocalCatch: Codable {
     var cloud: CloudCatch
-    var synced: Bool
+    var synced: Bool = false
 }
 
-/// 로컬-퍼스트 캐치 저장.
-/// 표시는 항상 로컬 매니페스트(mine.json)에서 즉시 — 네트워크를 절대 기다리지 않는다.
-/// Supabase 업로드/병합은 백그라운드.
+/// 캐치 저장 — 전부 기기 안에서 끝난다(서버 없음).
+/// 표시는 항상 로컬 매니페스트(mine.json)에서 즉시.
 @MainActor
 final class CatchRepository {
     static let shared = CatchRepository()
 
-    private let bucket = "stickers"
     private let fm = FileManager.default
 
     /// 스티커 이미지 영속 저장소(Application Support — 시스템이 지우지 않고 iCloud 백업 포함).
@@ -68,11 +66,6 @@ final class CatchRepository {
     private func saveLocal(_ list: [LocalCatch]) {
         if let data = try? JSONEncoder().encode(list) { try? data.write(to: mineURL, options: .atomic) }
     }
-    private func markSynced(_ id: UUID) {
-        var l = loadLocal()
-        if let i = l.firstIndex(where: { $0.cloud.id == id }) { l[i].synced = true; saveLocal(l) }
-    }
-
     /// 즉시(동기) 로컬 캐치 목록 — 항아리 표시용.
     func localCatches(folderId: UUID? = nil) -> [CloudCatch] {
         loadLocal().map { $0.cloud }.filter { folderId == nil || $0.folderId == folderId }
@@ -83,11 +76,19 @@ final class CatchRepository {
         loadLocal().map { $0.cloud }.filter { $0.folderId == folderId }
     }
 
+    /// 기기 고유 소유자 식별자 — 이미지 경로에만 쓴다. 한 번 만들어 영속(기존 값이 있으면 그대로).
+    static let localUserId: UUID = {
+        let key = "local_user_id"
+        if let s = UserDefaults.standard.string(forKey: key), let id = UUID(uuidString: s) { return id }
+        let id = UUID()
+        UserDefaults.standard.set(id.uuidString, forKey: key)
+        return id
+    }()
+
     // MARK: - 촬영 직후: 로컬 즉시 저장
     @discardableResult
     func capture(image: UIImage) async throws -> CloudCatch {
-        // 로컬 앱: 세션이 있으면 그 uid, 없으면 로컬 식별자로 소유.
-        let uid = Supa.client.auth.currentSession?.user.id ?? AuthService.localUserId
+        let uid = Self.localUserId
         let id = UUID()
         let uidStr = uid.uuidString.lowercased()
         let idStr = id.uuidString.lowercased()
@@ -99,7 +100,6 @@ final class CatchRepository {
         try? encoded.full.write(to: imageURL(imagePath))
         try? encoded.body.write(to: imageURL(bodyPath))
 
-        // 로컬-퍼스트: 그룹에 넣기 전까진 업로드하지 않는다(혼자 모으는 건 전부 로컬).
         let cloud = CloudCatch(id: id, ownerId: uid, folderId: nil, groupId: nil,
                                imagePath: imagePath, bodyPath: bodyPath, title: nil, isPublic: true)
         var local = loadLocal()
@@ -120,86 +120,10 @@ final class CatchRepository {
         }.value
     }
 
-    // MARK: - 백그라운드 업로드
-    @discardableResult
-    private func sync(_ c: CloudCatch) async -> Bool {
-        guard let png = try? Data(contentsOf: imageURL(c.imagePath)) else { return false }
-        let opts = FileOptions(contentType: "image/png", upsert: true)
-        do {
-            try await Supa.client.storage.from(bucket).upload(c.imagePath, data: png, options: opts)
-            if let bp = c.bodyPath, let bodyPng = try? Data(contentsOf: imageURL(bp)) {
-                try? await Supa.client.storage.from(bucket).upload(bp, data: bodyPng, options: opts)
-            }
-            let payload = CatchInsert(id: c.id.uuidString.lowercased(),
-                                      owner_id: c.ownerId.uuidString.lowercased(),
-                                      image_path: c.imagePath, body_path: c.bodyPath ?? "",
-                                      group_id: c.groupId?.uuidString.lowercased())
-            // 충돌 시 DO NOTHING — 컬럼 제한 UPDATE 권한 불필요(INSERT만).
-            try await Supa.client.from("catches").upsert(payload, onConflict: "id", ignoreDuplicates: true).execute()
-            markSynced(c.id)
-            return true
-        } catch {
-            // 실패 시 unsynced 유지 → refresh 때 재시도.
-            Log.sync.error("catch \(c.id, privacy: .public) upload failed: \(error.localizedDescription, privacy: .public)")
-            return false
-        }
-    }
-
-    private struct IdRow: Decodable { let id: UUID }
-    private var ensuredOnServer: Set<UUID> = []   // 세션 내 서버 존재 확인 캐시
-
-    /// 좋아요/댓글 전에 이 캐치가 서버에 존재하도록 보장(로컬-퍼스트라 미동기화일 수 있음).
-    /// 서버 존재를 한 번 확인하면 세션 동안 캐시해 재확인하지 않는다.
-    @discardableResult
-    func ensureUploaded(_ catchId: UUID) async -> Bool {
-        if ensuredOnServer.contains(catchId) { return true }
-        guard let entry = loadLocal().first(where: { $0.cloud.id == catchId }) else { return true }
-        let rows: [IdRow] = (try? await Supa.client.from("catches")
-            .select("id").eq("id", value: catchId.uuidString).execute().value) ?? []
-        if !rows.isEmpty { ensuredOnServer.insert(catchId); return true }
-        let ok = await sync(entry.cloud)
-        if ok { ensuredOnServer.insert(catchId) }
-        return ok
-    }
-
-    /// 백그라운드: 클라우드와 병합. 새로 받은(다른 기기) 캐치들을 반환. 미동기화분은 재업로드.
-    @discardableResult
-    func refreshFromCloud() async -> [CloudCatch] {
-        guard let uid = try? await Supa.client.auth.session.user.id else { return [] }
-        let cloud: [CloudCatch] = (try? await Supa.client
-            .from("catches").select().eq("owner_id", value: uid.uuidString)
-            .order("caught_at", ascending: true).execute().value) ?? []
-
-        var local = loadLocal()
-        let localIds = Set(local.map { $0.cloud.id })
-        var added: [CloudCatch] = []
-        for c in cloud where !localIds.contains(c.id) {
-            local.append(LocalCatch(cloud: c, synced: true))
-            added.append(c)
-        }
-        saveLocal(local)
-        for l in local where !l.synced { await sync(l.cloud) }
-        return added
-    }
-
-    // FoldersView 등에서 쓰는 비동기 래퍼(로컬 즉시 + 백그라운드 refresh)
-    func loadMine(folderId: UUID? = nil) async -> [CloudCatch] {
-        Task { await refreshFromCloud() }
-        return localCatches(folderId: folderId)
-    }
-
-    func loadUser(_ userId: UUID) async throws -> [CloudCatch] {
-        try await Supa.client.from("catches").select()
-            .eq("owner_id", value: userId.uuidString)
-            .order("caught_at", ascending: true).execute().value
-    }
-
     // MARK: - Images (로컬 캐시 우선)
     func image(at path: String) async -> UIImage? {
         let url = imageURL(path)
-        if let data = try? Data(contentsOf: url), let img = UIImage(data: data) { return img }
-        guard let data = try? await Supa.client.storage.from(bucket).download(path: path) else { return nil }
-        try? data.write(to: url)
+        guard let data = try? Data(contentsOf: url) else { return nil }
         return UIImage(data: data)
     }
     func displayImage(for c: CloudCatch) async -> UIImage? { await image(at: c.imagePath) }
@@ -216,18 +140,13 @@ final class CatchRepository {
     // MARK: - Delete
     func delete(_ c: CloudCatch) async {
         saveLocal(loadLocal().filter { $0.cloud.id != c.id })
-        try? await Supa.client.from("catches").delete().eq("id", value: c.id.uuidString).execute()
         var paths = [c.imagePath]
         if let bp = c.bodyPath { paths.append(bp) }
-        _ = try? await Supa.client.storage.from(bucket).remove(paths: paths)
         for p in paths { try? fm.removeItem(at: imageURL(p)) }
     }
 
     // MARK: - Caption(title)
-    private struct TitleUpdate: Encodable { let title: String? }
-    private struct TitleRow: Decodable { let title: String? }
-
-    /// 캡션 저장(로컬 즉시 반영 + 서버). 빈 문자열이면 nil로.
+    /// 캡션 저장. 빈 문자열이면 nil로.
     func setTitle(_ catchId: UUID, _ title: String?) async {
         let value = (title?.isEmpty == true) ? nil : title
         var l = loadLocal()
@@ -235,16 +154,6 @@ final class CatchRepository {
             l[i].cloud.title = value
             saveLocal(l)
         }
-        _ = try? await Supa.client.from("catches")
-            .update(TitleUpdate(title: value)).eq("id", value: catchId.uuidString).execute()
-    }
-
-    /// 서버의 최신 캡션(다른 사용자 캐치 표시용).
-    func title(for catchId: UUID) async -> String? {
-        let rows: [TitleRow] = (try? await Supa.client
-            .from("catches").select("title")
-            .eq("id", value: catchId.uuidString).execute().value) ?? []
-        return rows.first?.title ?? nil
     }
 
     /// 폴더 배정(로컬 즉시 반영).
@@ -256,34 +165,20 @@ final class CatchRepository {
         }
     }
 
-    // MARK: - 그룹(공유 항아리)
-    private struct GroupAssign: Encodable { let group_id: String? }
-
-    /// 스티커를 그룹에 담는다 — 이때 비로소 서버 업로드(이미지+행, group_id 포함).
-    @discardableResult
-    func addToGroup(_ catchId: UUID, _ groupId: UUID) async -> Bool {
-        var l = loadLocal()
-        guard let i = l.firstIndex(where: { $0.cloud.id == catchId }) else { return false }
-        l[i].cloud.groupId = groupId
-        l[i].synced = false
-        saveLocal(l)
-        let ok = await sync(l[i].cloud)   // 신규면 group_id 포함해 insert
-        // 이미 서버에 있던 스티커면 group_id 갱신 보장.
-        _ = try? await Supa.client.from("catches")
-            .update(GroupAssign(group_id: groupId.uuidString.lowercased()))
-            .eq("id", value: catchId.uuidString).execute()
-        return ok
+    // MARK: - 복구 불가 항목 정리
+    /// 목록에는 있는데 기기에 이미지가 없는 항목 — 예전 서버에만 있던 것들. 서버가 없어져 되살릴 수 없다.
+    func missingImageCount() -> Int {
+        loadLocal().filter { !hasLocalImage($0.cloud) }.count
     }
 
-    /// 스티커를 그룹에서 뺀다(로컬 보관은 유지, 서버 group_id 해제).
-    func removeFromGroup(_ catchId: UUID) async {
-        var l = loadLocal()
-        guard let i = l.firstIndex(where: { $0.cloud.id == catchId }) else { return }
-        l[i].cloud.groupId = nil
-        saveLocal(l)
-        _ = try? await Supa.client.from("catches")
-            .update(GroupAssign(group_id: nil))
-            .eq("id", value: catchId.uuidString).execute()
+    /// 위 항목들을 목록에서 지운다. 이미지가 있는 항목은 건드리지 않는다.
+    @discardableResult
+    func removeMissingImageEntries() -> Int {
+        let list = loadLocal()
+        let kept = list.filter { hasLocalImage($0.cloud) }
+        guard kept.count < list.count else { return 0 }
+        saveLocal(kept)
+        return list.count - kept.count
     }
 
     // MARK: - 백업(Pro) — 단일 파일로 수집 전체 내보내기/불러오기

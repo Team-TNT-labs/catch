@@ -1,30 +1,19 @@
 import SwiftUI
 
-/// 세션 상태에 따라 화면을 분기한다. 가입(username 설정)해야 메인 진입.
+/// 앱 루트. 로그인 없이 바로 메인으로 들어간다(전부 기기 안에서 동작).
 struct RootView: View {
-    @StateObject private var auth = AuthService()
     @StateObject private var pro = ProStore()
     @StateObject private var locales = LocaleManager()
 
     var body: some View {
         ZStack {
             Theme.background.ignoresSafeArea()
-            switch auth.state {
-            case .loading:
-                CatchLoader()
-            case .signedOut:
-                SignInView().environmentObject(auth)
-            case .needsUsername:
-                OnboardingUsernameView().environmentObject(auth)
-            case .ready:
-                MainContainerView().environmentObject(auth).environmentObject(pro).environmentObject(locales)
-            }
+            MainContainerView().environmentObject(pro).environmentObject(locales)
         }
         .id(locales.refresh)                       // 언어 변경 시 전체 재구성
         .environment(\.locale, locales.locale)
         .tint(Theme.coral)
         .preferredColorScheme(.dark)
-        .animation(.easeInOut(duration: 0.25), value: auth.state)
         .background(SafeAreaObserver())
         .background(HingePresenceProbe())
         // iPhone Duo 바깥 화면·가로에서 시스템이 상태바와 바를 오른쪽 세로 열로 세우는데,

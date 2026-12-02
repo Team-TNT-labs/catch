@@ -239,15 +239,6 @@ final class SceneHolder: ObservableObject {
             await spawn(c)
         }
         isEmpty = byId.isEmpty && (folderId != nil || folders.isEmpty)
-        // 백그라운드: 클라우드와 병합해 다른 기기 캐치 추가.
-        let added = await repo.refreshFromCloud()
-        for c in added where c.folderId == folderId {
-            guard byId[c.id] == nil else { continue }
-            byId[c.id] = c
-            catches.append(c)
-            await spawn(c)
-        }
-        isEmpty = byId.isEmpty && (folderId != nil || folders.isEmpty)
     }
 
     func add(_ c: CloudCatch) async {
@@ -266,7 +257,7 @@ final class SceneHolder: ObservableObject {
         await spawn(c)
     }
 
-    /// 그리드에서 개별 삭제(씬 노드 + 데이터 + 서버).
+    /// 그리드에서 개별 삭제(씬 노드 + 데이터).
     func deleteFromGrid(_ id: UUID) async {
         scene.removeNode(id: id)
         await remove(id)
@@ -282,7 +273,7 @@ final class SceneHolder: ObservableObject {
     func cancelDelete() { pendingDeleteId = nil }
 
     private func spawn(_ c: CloudCatch) async {
-        // Phase1 egress 절감: 항아리 표시(≤126px)엔 본문 썸네일(256px)로 충분 — 원본 다운로드 생략.
+        // 항아리 표시(≤126px)엔 본문 썸네일(256px)로 충분.
         guard let body = await repo.bodyImage(for: c) else { return }
         // 무거운 테두리 생성(블러+드로잉)은 백그라운드에서 — 메인스레드 렉 방지.
         let prepared = await Task.detached(priority: .userInitiated) {
@@ -302,7 +293,6 @@ final class SceneHolder: ObservableObject {
 
 /// 메인(jar) — 물리 항아리 + 카운트 + 폴더 칩. 상/하단 바는 컨테이너가 그린다.
 struct HomeView: View {
-    @EnvironmentObject private var auth: AuthService
     @EnvironmentObject private var pro: ProStore
     @ObservedObject private var safeArea = SafeAreaStore.shared   // 접힘/펼침마다 상단 바·그리드 여백 재계산
     @ObservedObject var holder: SceneHolder

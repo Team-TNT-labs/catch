@@ -1,6 +1,6 @@
 import Foundation
 
-/// 서버에 저장된 캐치 한 개 (public.catches)
+/// 캐치 한 개. 필드 이름과 키는 기존 mine.json을 그대로 읽기 위해 바꾸지 않는다.
 struct CloudCatch: Codable, Identifiable, Equatable {
     let id: UUID
     let ownerId: UUID
@@ -20,13 +20,4 @@ struct CloudCatch: Codable, Identifiable, Equatable {
         case bodyPath = "body_path"
         case isPublic = "is_public"
     }
-}
-
-/// 캐치 upsert payload
-struct CatchInsert: Encodable {
-    let id: String
-    let owner_id: String
-    let image_path: String
-    let body_path: String
-    var group_id: String?
 }

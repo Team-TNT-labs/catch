@@ -4,7 +4,6 @@ import PhotosUI
 /// SETLOG식 메인 — camera / jar / friends 가로 스와이프 + Liquid Glass 바.
 struct MainContainerView: View {
     @ObservedObject private var safeArea = SafeAreaStore.shared
-    @EnvironmentObject private var auth: AuthService
     @EnvironmentObject private var pro: ProStore
     @EnvironmentObject private var locales: LocaleManager
     @Environment(\.requestReview) private var requestReview
@@ -35,12 +34,8 @@ struct MainContainerView: View {
                                        onPickPhoto: { if pro.isPro { showPhotoPicker = true } else { showPaywall = true } })
                     }
                     pageView(.jar) {
-                        HomeView(holder: holder).environmentObject(auth)
+                        HomeView(holder: holder)
                     }
-                    // 그룹 탭 보류(UX 개선 후 재도입). GroupsView 코드는 유지.
-                    // pageView(.groups) {
-                    //     GroupsView().environmentObject(auth)
-                    // }
                 }
                 .scrollTargetLayout()
             }
@@ -151,7 +146,7 @@ struct MainContainerView: View {
         .sheet(isPresented: $holder.showSettings) {
             SettingsView(onRestore: { Task { await holder.reloadAll() } },
                          onBackgroundChange: { holder.scene.refreshBackground() })
-                .environmentObject(auth).environmentObject(pro).environmentObject(locales)
+                .environmentObject(pro).environmentObject(locales)
                 .environment(\.locale, locales.locale).id(locales.refresh)
         }
         .onChange(of: photoItem) { _, item in
