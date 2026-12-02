@@ -127,10 +127,16 @@ final class CatchRepository {
         return UIImage(data: data)
     }
     func displayImage(for c: CloudCatch) async -> UIImage? { await image(at: c.imagePath) }
-    /// 항아리 표시에 쓸 로컬 파일(본문 썸네일 또는 원본)이 있는지 — 시작 투하는 로컬 파일만 본다.
+    /// 항아리 표시에 쓸 로컬 파일(본문 썸네일 또는 원본)이 쓸 만한 상태인지 — 시작 투하는 로컬 파일만 본다.
+    /// 파일이 없을 때뿐 아니라 0바이트로 남은 경우도 못 쓰는 것으로 본다(쓰다 만 파일).
     func hasLocalImage(_ c: CloudCatch) -> Bool {
-        if let bp = c.bodyPath, fm.fileExists(atPath: imageURL(bp).path) { return true }
-        return fm.fileExists(atPath: imageURL(c.imagePath).path)
+        if let bp = c.bodyPath, isUsableFile(imageURL(bp)) { return true }
+        return isUsableFile(imageURL(c.imagePath))
+    }
+
+    private func isUsableFile(_ url: URL) -> Bool {
+        guard let size = (try? fm.attributesOfItem(atPath: url.path)[.size]) as? NSNumber else { return false }
+        return size.intValue > 0
     }
     func bodyImage(for c: CloudCatch) async -> UIImage? {
         if let bp = c.bodyPath, let img = await image(at: bp) { return img }
@@ -166,7 +172,7 @@ final class CatchRepository {
     }
 
     // MARK: - 복구 불가 항목 정리
-    /// 목록에는 있는데 기기에 이미지가 없는 항목 — 예전 서버에만 있던 것들. 서버가 없어져 되살릴 수 없다.
+    /// 목록에는 있는데 기기에서 사진을 찾을 수 없는 항목. 받아올 서버가 없어 되살릴 수 없다.
     func missingImageCount() -> Int {
         loadLocal().filter { !hasLocalImage($0.cloud) }.count
     }
