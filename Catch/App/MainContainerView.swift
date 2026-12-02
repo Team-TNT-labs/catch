@@ -36,11 +36,14 @@ struct MainContainerView: View {
                     pageView(.jar) {
                         HomeView(holder: holder)
                     }
+                    pageView(.calendar) {
+                        CalendarView()
+                    }
                 }
                 .scrollTargetLayout()
             }
             .scrollTargetBehavior(.paging)
-            .defaultScrollAnchor(.trailing)   // 2탭(camera·jar) — 첫 진입을 jar(마지막)로
+            .defaultScrollAnchor(.center)   // 3탭(camera·jar·calendar) — 첫 진입을 가운데 jar로
             .scrollPosition(id: $page)
             // jar에선 스와이프 잠금(스티커 드래그 보호). 이동은 세그먼트 탭으로.
             .scrollDisabled(page == .jar || holder.isGrabbing || capturing)

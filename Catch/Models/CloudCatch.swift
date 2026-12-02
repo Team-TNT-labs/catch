@@ -10,9 +10,12 @@ struct CloudCatch: Codable, Identifiable, Equatable {
     let bodyPath: String?
     var title: String?
     var isPublic: Bool
+    /// 찍은 날짜. 예전 목록에는 없어서 nil — 그때는 사진 파일 날짜로 대신 본다.
+    var caughtAt: Date?
 
     enum CodingKeys: String, CodingKey {
         case id, title
+        case caughtAt = "caught_at"
         case ownerId = "owner_id"
         case folderId = "folder_id"
         case groupId = "group_id"

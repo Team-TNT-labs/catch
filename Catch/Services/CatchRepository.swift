@@ -101,7 +101,8 @@ final class CatchRepository {
         try? encoded.body.write(to: imageURL(bodyPath))
 
         let cloud = CloudCatch(id: id, ownerId: uid, folderId: nil, groupId: nil,
-                               imagePath: imagePath, bodyPath: bodyPath, title: nil, isPublic: true)
+                               imagePath: imagePath, bodyPath: bodyPath, title: nil, isPublic: true,
+                               caughtAt: Date())
         var local = loadLocal()
         local.append(LocalCatch(cloud: cloud, synced: false))
         saveLocal(local)
@@ -169,6 +170,16 @@ final class CatchRepository {
             l[i].cloud.folderId = folderId
             saveLocal(l)
         }
+    }
+
+    /// 스티커를 찍은 날. 기록이 없는 예전 스티커는 사진 파일이 만들어진 날로 본다.
+    func caughtDate(for c: CloudCatch) -> Date? {
+        if let d = c.caughtAt { return d }
+        for path in [c.bodyPath, c.imagePath].compactMap({ $0 }) {
+            if let attrs = try? fm.attributesOfItem(atPath: imageURL(path).path),
+               let d = attrs[.creationDate] as? Date { return d }
+        }
+        return nil
     }
 
     // MARK: - 복구 불가 항목 정리

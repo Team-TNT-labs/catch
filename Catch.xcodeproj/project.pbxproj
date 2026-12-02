@@ -15,6 +15,7 @@
 		2F4736F469F0E14A67BD9D54 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = A948B55C64CB61C756CE5E7C /* Localization.swift */; };
 		3200A0481850576857EA1447 /* CameraFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 123B5B3AF78C3D4EBB63314D /* CameraFlowView.swift */; };
 		32CC020A1AE89157371AD1E8 /* Log.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3B611403DEDDBAF21DB07B7 /* Log.swift */; };
+		3E7D258FDDFC68F9A823EF34 /* CalendarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2759954A02863281EF296417 /* CalendarView.swift */; };
 		436F8402B7859B4022EBBDD7 /* CameraFlowModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCE3C2004E51546BF1272ECE /* CameraFlowModelTests.swift */; };
 		5316572A6DB0B4EDF24ABCD2 /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A31339B8F93F13CC35E583E4 /* InfoPlist.xcstrings */; };
 		6337B4C1E7B46B3DCAE24505 /* MainContainerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76B04AA0FCF6B709A4CCDEEA /* MainContainerView.swift */; };
@@ -66,6 +67,7 @@
 		15FAA35C525ABED65FD28CA0 /* StickerDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StickerDetailView.swift; sourceTree = "<group>"; };
 		19655378FDF73D28F19BA1C1 /* CatchTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CatchTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		21F1D263885DE8C672EBE96E /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		2759954A02863281EF296417 /* CalendarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarView.swift; sourceTree = "<group>"; };
 		27CE206838195C881A699A81 /* CameraView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraView.swift; sourceTree = "<group>"; };
 		2986378B504ADFFE171B6B49 /* CatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatchApp.swift; sourceTree = "<group>"; };
 		2C8CD7390EE6A10212113BDF /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
@@ -181,6 +183,7 @@
 			isa = PBXGroup;
 			children = (
 				A076E7BE3F85BC953533FE49 /* CachedCatchImage.swift */,
+				2759954A02863281EF296417 /* CalendarView.swift */,
 				123B5B3AF78C3D4EBB63314D /* CameraFlowView.swift */,
 				27CE206838195C881A699A81 /* CameraView.swift */,
 				2CFEF5BD5A2977099873E9DB /* CatchLoader.swift */,
@@ -339,6 +342,7 @@
 			files = (
 				A8BD209E29AB8FAAB714DBFB /* BackgroundRemovalService.swift in Sources */,
 				99A9D6771B00DE923F04103E /* CachedCatchImage.swift in Sources */,
+				3E7D258FDDFC68F9A823EF34 /* CalendarView.swift in Sources */,
 				B537D5649D5A3F2C4792DAFF /* CameraController.swift in Sources */,
 				3200A0481850576857EA1447 /* CameraFlowView.swift in Sources */,
 				FD8F835452E407229F7D8818 /* CameraView.swift in Sources */,
