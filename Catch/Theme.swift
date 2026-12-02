@@ -40,7 +40,16 @@ final class SafeAreaStore: ObservableObject {
     /// 첫 레이아웃 전 기본값. 실제 값은 refresh()가 창에서 읽어 채운다.
     @Published private(set) var insets = UIEdgeInsets(top: 47, left: 0, bottom: 34, right: 0)
 
+    /// 접히는 기기(iPhone Duo)인가 — 접힘 영역이 있으면 true(평평할 땐 비활성이라 includeInactive로 본다).
+    /// Duo는 상태바가 상단 가운데~오른쪽에 모이므로 좌상단 모서리가 비어 있다.
+    @Published private(set) var isFoldable = false
+
     private init() {}
+
+    @MainActor
+    func setFoldable(_ value: Bool) {
+        if value != isFoldable { isFoldable = value }
+    }
 
     @MainActor
     func refresh() {
@@ -58,6 +67,10 @@ final class SafeAreaStore: ObservableObject {
 /// 상단 크롬(로고·버튼·천장) 기준선. 이 앱의 크롬은 항상 상단 가로 바다 —
 /// 상단 inset이 0인 화면(Duo 바깥 화면)에서도 모서리에 붙지 않게 최소 12.
 @MainActor var deviceSafeAreaTop: CGFloat { max(deviceSafeAreaInsets.top, 12) }
+
+/// 좌상단이 상태바에 가리지 않는가 — Duo는 상태바가 가운데~오른쪽이라 왼쪽 위 모서리가 비어 있다.
+/// 일반 iPhone은 시계가 왼쪽이라 false.
+@MainActor var deviceTopLeadingIsFree: Bool { SafeAreaStore.shared.isFoldable }
 
 /// 하단 안전영역 inset(홈 인디케이터).
 @MainActor var deviceSafeAreaBottom: CGFloat { deviceSafeAreaInsets.bottom }

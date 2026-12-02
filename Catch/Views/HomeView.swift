@@ -336,7 +336,6 @@ struct HomeView: View {
                 t: reveal, coverFrac: revealCoverFrac, fadeStart: revealFadeStart))
 
             topBar
-                .padding(.top, deviceSafeAreaTop + 4)
         }
         // 창 크기·접힘(Duo)이 바뀌면 씬에 안전영역과 폴드 영역을 넘긴다.
         .background { JarGeometryObserver(scene: holder.scene) }
@@ -411,14 +410,20 @@ struct HomeView: View {
         .background(JarBackdrop())
     }
 
+    /// 상단 크롬의 기본 기준선(상태바 아래).
+    private var barTop: CGFloat { deviceSafeAreaTop + 4 }
+    /// 로고 기준선 — 좌상단이 상태바에 안 가리는 기기(Duo)는 모서리까지 올린다.
+    private var logoTop: CGFloat { deviceTopLeadingIsFree ? 12 : barTop }
+
     private var topBar: some View {
-        ZStack {
+        ZStack(alignment: .top) {
             // 폴더 안: 제목 가운데 정렬
             if let folder = holder.currentFolder {
                 Text(folder.name).font(.headline).foregroundStyle(Theme.ink).lineLimit(1)
                     .frame(maxWidth: 180)
+                    .padding(.top, barTop)
             }
-            HStack {
+            HStack(alignment: .top) {
                 // 루트: 로고 / 폴더 안: 뒤로가기
                 if holder.currentFolder != nil {
                     Button { Task { await holder.exitToRoot() } } label: {
@@ -431,11 +436,15 @@ struct HomeView: View {
                             .scaleEffect(holder.ejectHovering ? 1.25 : 1)
                             .animation(.spring(response: 0.3, dampingFraction: 0.6), value: holder.ejectHovering)
                     }
+                    .padding(.top, barTop)
                 } else if UIImage(named: "CatchLogo") != nil {
+                    // 로고는 좌상단 모서리로(Duo는 그 자리가 상태바 밖이라 비어 있다).
                     Image("CatchLogo").renderingMode(.template).resizable().scaledToFit()
                         .foregroundStyle(Theme.lime).frame(height: 26)
+                        .padding(.top, logoTop)
                 } else {
                     Text("catch").font(.system(size: 24, weight: .heavy)).foregroundStyle(Theme.lime)
+                        .padding(.top, logoTop)
                 }
                 Spacer()
                 HStack(spacing: 10) {
@@ -472,6 +481,7 @@ struct HomeView: View {
                         }
                     }
                 }
+                .padding(.top, barTop)
             }
         }
         // 상단 바는 항상 가로 바로 둔다(Duo의 세로 바 배치를 따르지 않음). 대신 좌/우 안전영역(세로 상태바·카메라 열)만큼 비운다.
