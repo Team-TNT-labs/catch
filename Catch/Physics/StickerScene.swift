@@ -169,19 +169,24 @@ final class StickerScene: SKScene {
             }
             // 좌/우 안전영역(세로 상태바·카메라 열)과 바닥 밖으로 새면 되돌린다.
             // 접힘 전환 순간 벽과 창 크기가 한 프레임 엇갈리면 스티커가 벽 밖에 남는다.
+            // 판정은 중심 기준 — 충돌체는 테두리를 뺀 실루엣이라, 사각형 가장자리로 재면
+            // 바닥에 제대로 쉬는 스티커까지 매 프레임 밀어 올려 공중에 굳는다.
             let r = playRect
-            let hw = node.size.width / 2
-            if node.position.x < r.minX + hw {
-                node.position.x = r.minX + hw
+            var p = node.position
+            if p.x < r.minX {
+                p.x = r.minX + node.size.width / 2
                 if b.velocity.dx < 0 { b.velocity.dx = 0 }
-            } else if node.position.x > r.maxX - hw {
-                node.position.x = max(r.minX + hw, r.maxX - hw)
+            } else if p.x > r.maxX {
+                p.x = max(r.minX, r.maxX - node.size.width / 2)
                 if b.velocity.dx > 0 { b.velocity.dx = 0 }
             }
-            let bottomY = node.position.y - node.size.height / 2
-            if bottomY < r.minY {
-                node.position.y = r.minY + node.size.height / 2
+            if p.y < r.minY {
+                p.y = r.minY + node.size.height / 2
                 if b.velocity.dy < 0 { b.velocity.dy = 0 }
+            }
+            if p != node.position {
+                node.position = p
+                b.isResting = false   // 옮긴 뒤 재우면 공중에 멈춘다
             }
         }
     }
