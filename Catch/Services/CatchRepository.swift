@@ -203,6 +203,11 @@ final class CatchRepository {
         return UIImage(data: data)
     }
     func displayImage(for c: CloudCatch) async -> UIImage? { await image(at: c.imagePath) }
+    /// 항아리 표시에 쓸 로컬 파일(본문 썸네일 또는 원본)이 있는지 — 시작 투하는 로컬 파일만 본다.
+    func hasLocalImage(_ c: CloudCatch) -> Bool {
+        if let bp = c.bodyPath, fm.fileExists(atPath: imageURL(bp).path) { return true }
+        return fm.fileExists(atPath: imageURL(c.imagePath).path)
+    }
     func bodyImage(for c: CloudCatch) async -> UIImage? {
         if let bp = c.bodyPath, let img = await image(at: bp) { return img }
         return await displayImage(for: c)

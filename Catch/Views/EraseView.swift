@@ -4,6 +4,7 @@ import SwiftUI
 /// - 확정된 지움은 비트맵(`working`)에 구워두고, 라이브로는 진행 중인 한 획만 그려 가볍게.
 /// - 한 손가락은 그리기, 두 손가락은 확대·이동.
 struct EraseView: View {
+    @ObservedObject private var safeArea = SafeAreaStore.shared
     let image: UIImage
     var onDone: (UIImage) -> Void
     var onCancel: () -> Void
@@ -119,7 +120,8 @@ struct EraseView: View {
                     Spacer()
                     bottomBar(displayWidth: rect.width)
                 }
-                .padding(.horizontal, 20)
+                .padding(.leading, 20 + deviceSafeAreaLeading)
+                .padding(.trailing, 20 + deviceSafeAreaTrailing)
                 .padding(.top, deviceSafeAreaTop)
                 .padding(.bottom, deviceSafeAreaBottom + 8)
             }
@@ -429,7 +431,7 @@ private final class DrawGestureRecognizer: UIGestureRecognizer {
 
 /// 상/하단 바 사이의 편집 영역. 확대한 이미지가 보이는 범위이자 제스처를 받는 범위.
 /// (Android는 상/하단 바 사이 `weight(1f)` 영역이 그대로 이에 해당한다.)
-private func stageRect(in box: CGSize) -> CGRect {
+@MainActor private func stageRect(in box: CGSize) -> CGRect {
     let top = deviceSafeAreaTop + 48
     let bottom = deviceSafeAreaBottom + 80
     return CGRect(x: 0, y: top, width: box.width, height: max(1, box.height - top - bottom))

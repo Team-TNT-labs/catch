@@ -84,6 +84,7 @@ final class CameraFlowModel: ObservableObject {
 /// 스캔/누끼(ScanRevealView)·알럿·플래시는 모두 MainContainerView가 컨테이너 오버레이로 그린다.
 /// 여기서는 라이브 카메라/권한 상태 UI만 담당하고, 셔터는 `flow.capture(using:)`만 호출한다.
 struct CameraFlowView: View {
+    @ObservedObject private var safeArea = SafeAreaStore.shared
     @ObservedObject var camera: CameraController
     @ObservedObject var flow: CameraFlowModel
     var onClose: () -> Void
@@ -123,7 +124,8 @@ struct CameraFlowView: View {
                         .onChange(of: proxy.size) { _, size in report(size) }
                 }
             }
-            .padding(.horizontal, 12)
+            .padding(.leading, 12 + deviceSafeAreaLeading)    // Duo 세로 상태바·카메라 열 피함
+            .padding(.trailing, 12 + deviceSafeAreaTrailing)
             .padding(.top, deviceSafeAreaTop)   // 노치/다이나믹아일랜드 아래로
             .padding(.bottom, 118)
 
@@ -148,7 +150,7 @@ struct CameraFlowView: View {
                                 .frame(width: 52, height: 52)
                                 .liquidGlass(Circle(), interactive: true)
                         }
-                        .padding(.leading, 40)
+                        .padding(.leading, 40 + deviceSafeAreaLeading)
                         Spacer()
                         Button {
                             camera.flip()
@@ -159,7 +161,7 @@ struct CameraFlowView: View {
                                 .frame(width: 52, height: 52)
                                 .liquidGlass(Circle(), interactive: true)
                         }
-                        .padding(.trailing, 40)
+                        .padding(.trailing, 40 + deviceSafeAreaTrailing)
                     }
                 }
                 .padding(.bottom, 150)

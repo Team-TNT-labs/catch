@@ -225,13 +225,20 @@ final class SceneHolder: ObservableObject {
         }
 
         // 해당 폴더(루트=미분류) 스티커 — 로컬 즉시.
+        // 로컬 파일이 없는 항목은 시작 시 네트워크를 타지 않고 건너뛴다.
+        // (과거 Caches 소실분이 항목당 수 초씩 투하를 막아 새 스티커까지 안 보이던 문제.)
         let local = repo.localCatches(inFolder: folderId)
-        catches = local
-        for c in local {
+        let present = local.filter { repo.hasLocalImage($0) }
+        if present.count < local.count {
+            Log.data.notice("[jar] skipping \(local.count - present.count) catches without local image")
+        }
+        catches = present
+        for c in present {
             byId[c.id] = c
             try? await Task.sleep(nanoseconds: 70_000_000)
             await spawn(c)
         }
+        isEmpty = byId.isEmpty && (folderId != nil || folders.isEmpty)
         // 백그라운드: 클라우드와 병합해 다른 기기 캐치 추가.
         let added = await repo.refreshFromCloud()
         for c in added where c.folderId == folderId {
@@ -297,6 +304,7 @@ final class SceneHolder: ObservableObject {
 struct HomeView: View {
     @EnvironmentObject private var auth: AuthService
     @EnvironmentObject private var pro: ProStore
+    @ObservedObject private var safeArea = SafeAreaStore.shared   // 접힘/펼침마다 상단 바·그리드 여백 재계산
     @ObservedObject var holder: SceneHolder
     @State private var showPaywall = false
     @State private var reveal: CGFloat = 1   // 폴더 전환 뚜껑: 0 → 1
@@ -330,6 +338,8 @@ struct HomeView: View {
             topBar
                 .padding(.top, deviceSafeAreaTop + 4)
         }
+        // 창 크기·접힘(Duo)이 바뀌면 씬에 안전영역과 폴드 영역을 넘긴다.
+        .background { JarGeometryObserver(scene: holder.scene) }
         .animation(.easeInOut(duration: 0.45), value: holder.isGrid)
         // 폴더 진입/이탈마다 뚜껑이 0 → 1로 천천히 자랐다 걷힌다.
         // reveal=0과 withAnimation을 같은 트랜잭션에 두면 SwiftUI가 합쳐 1→1로 보고 애니메이션이
@@ -343,7 +353,8 @@ struct HomeView: View {
         .task {
             // 하단 커스텀 툴바(가운데 알약) 충돌 바디 설정 — 스티커가 바에 안 가려지게.
             // 실제 보이는 알약 치수(SetlogBottomBar)에서 계산 → 탭 수가 바뀌어도 자동 정렬.
-            holder.scene.toolbarBarrier = (width: SetlogBottomBar.pillWidth, height: SetlogBottomBar.pillHeight, bottomMargin: deviceSafeAreaBottom + 6)
+            holder.scene.toolbarBarrier = (width: SetlogBottomBar.pillWidth, height: SetlogBottomBar.pillHeight, bottomMargin: 6)
+            holder.scene.safeInsets = deviceSafeAreaInsets
             await holder.loadMineIfNeeded()
         }
         // 폴더 추가/편집 시트·삭제 확인은 컨테이너(MainContainerView)에서.
@@ -390,7 +401,8 @@ struct HomeView: View {
                     }
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.leading, 16 + deviceSafeAreaLeading)
+            .padding(.trailing, 16 + deviceSafeAreaTrailing)
             .padding(.top, deviceSafeAreaTop + 116)
             .padding(.bottom, deviceSafeAreaBottom + 96)
         }
@@ -462,7 +474,43 @@ struct HomeView: View {
                 }
             }
         }
-        .padding(.horizontal, 18)
+        // 상단 바는 항상 가로 바로 둔다(Duo의 세로 바 배치를 따르지 않음). 대신 좌/우 안전영역(세로 상태바·카메라 열)만큼 비운다.
+        .padding(.leading, 18 + deviceSafeAreaLeading)
+        .padding(.trailing, 18 + deviceSafeAreaTrailing)
+    }
+}
+
+/// 항아리 기하 관찰 — 창 크기(접힘/펼침·회전)나 힌지 각도가 바뀌면 씬에 안전영역과 활성 폴드 영역(씬 좌표)을 넘긴다.
+/// 페이저가 안전영역을 무시하므로 inset은 키윈도우에서 읽고, 폴드 영역만 GeometryProxy(iOS 27.1 ReservedRegion)에서 읽는다.
+private struct JarGeometryObserver: View {
+    let scene: StickerScene
+
+    var body: some View {
+        GeometryReader { g in
+            Color.clear
+                .onAppear { push(g) }
+                .onChange(of: g.size) { _, _ in push(g) }
+                .onDeviceHingeChange { push(g) }
+        }
+        .ignoresSafeArea()
+    }
+
+    private func push(_ g: GeometryProxy) {
+        let apply = {
+            scene.safeInsets = deviceSafeAreaInsets
+            var fold: CGRect? = nil
+            if #available(iOS 27.1, *) {
+                if let r = g.reservedRegions(kind: .division).first(where: { $0.isActive }) {
+                    let f = r.frame   // SwiftUI(y 아래) → SpriteKit(y 위) 좌표
+                    fold = CGRect(x: f.minX, y: g.size.height - f.maxY, width: f.width, height: f.height)
+                }
+            }
+            scene.foldBarrier = fold
+        }
+        apply()
+        // 창 inset·예약영역은 크기 변경보다 한 박자 늦게 갱신되는 경우가 있어 짧게 재적용.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: apply)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2, execute: apply)
     }
 }
 

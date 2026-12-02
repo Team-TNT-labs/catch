@@ -3,6 +3,7 @@ import PhotosUI
 
 /// SETLOG식 메인 — camera / jar / friends 가로 스와이프 + Liquid Glass 바.
 struct MainContainerView: View {
+    @ObservedObject private var safeArea = SafeAreaStore.shared
     @EnvironmentObject private var auth: AuthService
     @EnvironmentObject private var pro: ProStore
     @EnvironmentObject private var locales: LocaleManager
@@ -50,11 +51,20 @@ struct MainContainerView: View {
             .scrollDisabled(page == .jar || holder.isGrabbing || capturing)
             .scrollIndicators(.hidden)
             .ignoresSafeArea()
+            // 창 크기가 바뀌면(Duo 접힘/펼침·회전) 페이징 스크롤이 엉뚱한 페이지에 멈춘다 — 현재 페이지로 다시 고정.
+            .background {
+                GeometryReader { g in
+                    Color.clear.onChange(of: g.size) { _, _ in repinPage() }
+                }
+            }
 
             // 하단 Liquid Glass 세그먼트
             if !capturing {
                 SetlogBottomBar(selection: $page)
-                    .padding(.bottom, 6)
+                    // 세로 상태바 열(Duo 바깥 화면)만큼 비워 놀이영역 가운데에 오게 — 씬의 바 충돌체와 같은 기준.
+                    .padding(.leading, deviceSafeAreaLeading)
+                    .padding(.trailing, deviceSafeAreaTrailing)
+                    .padding(.bottom, 6 + deviceSafeAreaBottom)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
@@ -172,6 +182,16 @@ struct MainContainerView: View {
 
     private func goTo(_ m: CatchMode) {
         withAnimation(.spring(response: 0.42, dampingFraction: 0.82)) { page = m }
+    }
+
+    /// 레이아웃이 끝난 다음 프레임에 같은 페이지를 다시 써서 스크롤 위치를 페이지 경계에 맞춘다.
+    private func repinPage() {
+        let p = page ?? .jar
+        page = nil
+        DispatchQueue.main.async {
+            var t = Transaction(); t.disablesAnimations = true
+            withTransaction(t) { page = p }
+        }
     }
 
     /// 스티커를 처음 4개 모은 순간 딱 한 번 리뷰를 청한다(조건 판단은 ReviewPrompter).

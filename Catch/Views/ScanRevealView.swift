@@ -3,6 +3,7 @@ import SwiftUI
 /// 촬영 원본을 라임 빛이 위→아래로 부드럽게 훑으며, 그 자리에서 누끼(배경 제거)가 떠오르는 풀스크린 연출.
 /// 누끼(`cutout`)는 원본과 같은 프레임(크롭 안 함)이라 픽셀 단위로 정렬된다.
 struct ScanRevealView: View {
+    @ObservedObject private var safeArea = SafeAreaStore.shared
     let original: UIImage
     let cutout: UIImage?          // 풀프레임 배경 제거 결과(원본과 정렬). 준비되면 주입.
     var onCatch: (UIImage) -> Void   // 저장할 누끼(다듬기로 편집됐을 수 있음)
@@ -154,7 +155,7 @@ struct ScanRevealView: View {
                         .frame(width: 72, height: 72).background(Theme.lime, in: Circle())
                 }
             }
-            .padding(.bottom, 44)
+            .padding(.bottom, 44 + deviceSafeAreaBottom)
         }
         .opacity(showControls ? 1 : 0)
         .offset(y: showControls ? 0 : 24)

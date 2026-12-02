@@ -29,19 +29,42 @@ extension Font {
     }
 }
 
-/// 키윈도우 기준 상단 안전영역 inset (ignoresSafeArea 컨텍스트에서도 정확).
-var deviceSafeAreaTop: CGFloat {
-    UIApplication.shared.connectedScenes
-        .compactMap { $0 as? UIWindowScene }.first?
-        .keyWindow?.safeAreaInsets.top ?? 47
+/// 안전영역 저장소 — 접힘/펼침·회전으로 inset이 바뀌면 뷰가 다시 그려지도록 관찰 가능하게 publish한다.
+/// (페이저가 ignoresSafeArea라 GeometryProxy 대신 키윈도우에서 읽는다. 전역 함수만 쓰면 SwiftUI가
+///  의존성을 못 봐서 Duo를 접었다 펴도 상단 바 패딩이 옛 값으로 남는다.)
+final class SafeAreaStore: ObservableObject {
+    /// 메인 액터 밖(SwiftUI 그래프 갱신 스레드)에서도 접근하므로 lazy static 초기화에 액터 홉이 없어야 한다.
+    /// (초기값으로 창을 읽으면 dispatch_once 안에서 메인 액터를 기다리다 교착으로 죽는다.)
+    nonisolated(unsafe) static let shared = SafeAreaStore()
+
+    /// 첫 레이아웃 전 기본값. 실제 값은 refresh()가 창에서 읽어 채운다.
+    @Published private(set) var insets = UIEdgeInsets(top: 47, left: 0, bottom: 34, right: 0)
+
+    private init() {}
+
+    @MainActor
+    func refresh() {
+        let new = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }.first?
+            .keyWindow?.safeAreaInsets ?? insets
+        if new != insets { insets = new }
+    }
 }
 
-/// 키윈도우 기준 하단 안전영역 inset(홈 인디케이터).
-var deviceSafeAreaBottom: CGFloat {
-    UIApplication.shared.connectedScenes
-        .compactMap { $0 as? UIWindowScene }.first?
-        .keyWindow?.safeAreaInsets.bottom ?? 34
-}
+/// 키윈도우 기준 안전영역 inset 네 변 전부 (ignoresSafeArea 컨텍스트에서도 정확).
+/// iPhone Duo 바깥 화면처럼 상태바·카메라가 세로 열로 서는 기기는 top이 0이고 trailing이 크다 — 변마다 따로 본다.
+@MainActor var deviceSafeAreaInsets: UIEdgeInsets { SafeAreaStore.shared.insets }
+
+/// 상단 크롬(로고·버튼·천장) 기준선. 이 앱의 크롬은 항상 상단 가로 바다 —
+/// 상단 inset이 0인 화면(Duo 바깥 화면)에서도 모서리에 붙지 않게 최소 12.
+@MainActor var deviceSafeAreaTop: CGFloat { max(deviceSafeAreaInsets.top, 12) }
+
+/// 하단 안전영역 inset(홈 인디케이터).
+@MainActor var deviceSafeAreaBottom: CGFloat { deviceSafeAreaInsets.bottom }
+
+/// 좌/우 안전영역 inset(Duo의 세로 상태바·카메라 열). 가로 패딩에 더해 크롬이 그 밑에 깔리지 않게.
+@MainActor var deviceSafeAreaLeading: CGFloat { deviceSafeAreaInsets.left }
+@MainActor var deviceSafeAreaTrailing: CGFloat { deviceSafeAreaInsets.right }
 
 extension View {
     /// Liquid Glass (iOS 26+) — 하위 버전은 ultraThinMaterial 폴백.

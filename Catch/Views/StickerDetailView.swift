@@ -3,6 +3,7 @@ import SwiftUI
 /// 스티커 상세 — 블러 배경 위 가운데 글로우 스티커(예전 포커스 형태).
 /// 캡션 말풍선(주인 편집), 하트(즉시 반응), 댓글 버튼(탭 → 인스타식 댓글 시트).
 struct StickerDetailView: View {
+    @ObservedObject private var safeArea = SafeAreaStore.shared
     let catchId: UUID
     let imagePath: String
     let ownerId: UUID
@@ -59,7 +60,10 @@ struct StickerDetailView: View {
                 // actionRow
                 // commentPreview
             }
-            .padding(.horizontal, 24)
+            .padding(.leading, 24 + deviceSafeAreaLeading)
+            .padding(.trailing, 24 + deviceSafeAreaTrailing)
+            .padding(.top, deviceSafeAreaTop)
+            .padding(.bottom, deviceSafeAreaBottom)
         }
         .task {
             // 캐시 즉시 표시(다시 열 때 깜빡임 없이).
@@ -82,7 +86,7 @@ struct StickerDetailView: View {
                 Text(t).font(.subheadline.bold()).foregroundStyle(.black)
                     .padding(.horizontal, 18).padding(.vertical, 10)
                     .background(Theme.lime, in: Capsule())
-                    .padding(.bottom, 70)
+                    .padding(.bottom, 70 + deviceSafeAreaBottom)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                     .task { try? await Task.sleep(nanoseconds: 1_600_000_000); withAnimation { groupToast = nil } }
             }

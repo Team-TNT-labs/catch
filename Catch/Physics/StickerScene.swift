@@ -28,9 +28,34 @@ final class StickerScene: SKScene {
 
     private var ejectHovered = false
 
+    /// 화면 안전영역(상태바·카메라 열). 벽·천장·스폰·그리드가 이 안에서만 논다. 호스트(HomeView)가 갱신.
+    /// iPhone Duo 바깥 화면은 top=0, trailing=84 같은 비대칭 값이 온다.
+    var safeInsets: UIEdgeInsets = .zero {
+        didSet {
+            guard safeInsets != oldValue else { return }
+            rebuildWalls(); rebuildToolbarBarrier(); clampNodesIntoPlayRect()
+        }
+    }
+    /// 활성 폴드 영역(씬 좌표, Duo 반접힘). 세로 접힘(책 자세)만 정적 벽을 세운다 —
+    /// 가로 접힘(노트북 자세)에 벽을 세우면 스티커가 접힌 선 위에 선반처럼 쌓여 더 이상하다.
+    /// 가로 접힘은 중력이 알아서 아래쪽 절반으로 떨어뜨린다.
+    var foldBarrier: CGRect? {
+        didSet { guard foldBarrier != oldValue else { return }; rebuildFoldBarrier() }
+    }
+    private var foldNode: SKNode?
+
+    /// 스티커가 노는 영역 = 씬에서 안전영역(좌·우·하)을 뺀 사각형. 천장은 update()에서 chromeTop 기준으로 누른다.
+    private var playRect: CGRect {
+        let w = max(1, size.width - safeInsets.left - safeInsets.right)
+        let h = max(1, size.height - safeInsets.bottom)
+        return CGRect(x: safeInsets.left, y: safeInsets.bottom, width: w, height: h)
+    }
+    /// 상단 크롬 기준선(상단 inset 0인 화면에서도 최소 12).
+    private var chromeTop: CGFloat { max(safeInsets.top, 12) }
+
     /// 좌상단 뒤로가기 버튼 근처 영역(씬 좌표, y 위쪽).
     private func inEjectZone(_ p: CGPoint) -> Bool {
-        p.x < 110 && p.y > size.height - 120
+        p.x < playRect.minX + 110 && p.y > playRect.maxY - (chromeTop + 70)
     }
 
     // 폴더 노드 식별 — 이름 접두사 "F:".
@@ -123,7 +148,7 @@ final class StickerScene: SKScene {
         let maxAngular: CGFloat = 4.0
         let maxSpeed: CGFloat = 1400
         // 상단 천장(안전영역+상단바 아래). 물리 벽이 아니라 위치만 부드럽게 눌러 노치/바에 안 걸리게.
-        let ceiling = size.height - (deviceSafeAreaTop + 54)
+        let ceiling = playRect.maxY - (chromeTop + 54)
         for case let node as SKSpriteNode in children {
             guard let b = node.physicsBody, node !== draggedNode else { continue }
             if abs(b.angularVelocity) > maxAngular {
@@ -140,6 +165,23 @@ final class StickerScene: SKScene {
             if ceiling > 0, topY > ceiling {
                 node.position.y = ceiling - node.size.height / 2
                 if b.velocity.dy > 0 { b.velocity.dy = 0 }
+                b.isResting = false
+            }
+            // 좌/우 안전영역(세로 상태바·카메라 열)과 바닥 밖으로 새면 되돌린다.
+            // 접힘 전환 순간 벽과 창 크기가 한 프레임 엇갈리면 스티커가 벽 밖에 남는다.
+            let r = playRect
+            let hw = node.size.width / 2
+            if node.position.x < r.minX + hw {
+                node.position.x = r.minX + hw
+                if b.velocity.dx < 0 { b.velocity.dx = 0 }
+            } else if node.position.x > r.maxX - hw {
+                node.position.x = max(r.minX + hw, r.maxX - hw)
+                if b.velocity.dx > 0 { b.velocity.dx = 0 }
+            }
+            let bottomY = node.position.y - node.size.height / 2
+            if bottomY < r.minY {
+                node.position.y = r.minY + node.size.height / 2
+                if b.velocity.dy < 0 { b.velocity.dy = 0 }
             }
         }
     }
@@ -149,6 +191,52 @@ final class StickerScene: SKScene {
         rebuildBackground()
         rebuildWalls()
         rebuildToolbarBarrier()
+        rebuildFoldBarrier()
+        clampNodesIntoPlayRect()   // 접힘/펼침으로 작아진 벽 밖에 남은 노드를 안으로
+    }
+
+    /// 모든 스티커·폴더 노드를 현재 놀이 영역 안으로 되돌린다(벽 밖에 갇히면 영영 못 돌아옴).
+    private func clampNodesIntoPlayRect() {
+        let r = playRect
+        guard r.width > 1, r.height > 1 else { return }
+        for case let node as SKSpriteNode in children where node.physicsBody != nil && node.name != nil {
+            let hw = node.size.width / 2, hh = node.size.height / 2
+            var p = node.position
+            p.x = min(max(p.x, r.minX + hw), max(r.minX + hw, r.maxX - hw))
+            p.y = min(max(p.y, r.minY + hh), max(r.minY + hh, r.maxY - hh))
+            // 세로 접힘선 안에 끼었으면 가까운 쪽으로 밀어낸다.
+            if let f = verticalFold, p.x > f.minX - hw, p.x < f.maxX + hw {
+                p.x = p.x < f.midX ? f.minX - hw : f.maxX + hw
+            }
+            if p != node.position {
+                node.position = p
+                node.physicsBody?.velocity = .zero
+                node.physicsBody?.angularVelocity = 0
+                node.physicsBody?.isResting = false   // 속도를 0으로 두면 바디가 잠들어 공중에 멈춘다
+            }
+        }
+    }
+
+    /// 활성 폴드 영역을 정적 벽으로. 비활성(평평함)이면 제거.
+    /// 세로로 선 접힘선만 돌려준다(폭 < 높이). 가로 접힘은 nil.
+    private var verticalFold: CGRect? {
+        guard let f = foldBarrier, f.width > 1, f.height > 1, f.width < f.height else { return nil }
+        return f
+    }
+
+    private func rebuildFoldBarrier() {
+        foldNode?.removeFromParent()
+        foldNode = nil
+        guard let f = verticalFold else { return }
+        let node = SKNode()
+        node.position = CGPoint(x: f.midX, y: f.midY)
+        let body = SKPhysicsBody(rectangleOf: f.size)
+        body.isDynamic = false
+        body.friction = 0.4
+        node.physicsBody = body
+        addChild(node)
+        foldNode = node
+        clampNodesIntoPlayRect()
     }
 
     private func rebuildToolbarBarrier() {
@@ -156,7 +244,8 @@ final class StickerScene: SKScene {
         barrierNode = nil
         guard let b = toolbarBarrier, size.width > 1, size.height > 1 else { return }
         let node = SKNode()
-        node.position = CGPoint(x: size.width / 2, y: b.bottomMargin + b.height / 2)
+        // bottomMargin은 안전영역 위에서 잰 값(하단 바와 같은 기준).
+        node.position = CGPoint(x: playRect.midX, y: playRect.minY + b.bottomMargin + b.height / 2)
         let body = SKPhysicsBody(rectangleOf: CGSize(width: b.width, height: b.height))
         body.isDynamic = false
         body.friction = 0.4
@@ -218,8 +307,8 @@ final class StickerScene: SKScene {
             physicsBody = nil
             return
         }
-        // 사방을 닫은 박스(검증된 형태).
-        let body = SKPhysicsBody(edgeLoopFrom: CGRect(x: 0, y: 0, width: size.width, height: size.height))
+        // 사방을 닫은 박스(검증된 형태) — 좌/우 안전영역(Duo 세로 상태바 열)은 벽 밖.
+        let body = SKPhysicsBody(edgeLoopFrom: playRect)
         body.friction = 0.4
         physicsBody = body
     }
@@ -260,8 +349,8 @@ final class StickerScene: SKScene {
         node.physicsBody = body
 
         let half = displaySize.width / 2
-        node.position = CGPoint(x: .random(in: half...max(half, size.width - half)),
-                                y: size.height - displaySize.height)
+        node.position = CGPoint(x: .random(in: (playRect.minX + half)...max(playRect.minX + half, playRect.maxX - half)),
+                                y: playRect.maxY - displaySize.height)
         node.zRotation = .random(in: -0.2...0.2)
         addChild(node)
     }
@@ -321,9 +410,9 @@ final class StickerScene: SKScene {
 
         // 화면 안쪽 상단에서 낙하(상단을 닫았으므로 화면 밖에서 스폰하지 않음).
         let half = displaySize.width / 2
-        let minX = half
-        let maxX = max(half, size.width - half)
-        node.position = CGPoint(x: .random(in: minX...maxX), y: size.height - displaySize.height)
+        let minX = playRect.minX + half
+        let maxX = max(minX, playRect.maxX - half)
+        node.position = CGPoint(x: .random(in: minX...maxX), y: playRect.maxY - displaySize.height)
         node.zRotation = .random(in: -0.3...0.3)
         addChild(node)
     }
@@ -386,16 +475,16 @@ final class StickerScene: SKScene {
         let n = nodes.count
         guard n > 0, size.width > 1 else { return }
 
-        let cols = max(2, min(4, Int(size.width / 150)))
+        let cols = max(2, min(4, Int(playRect.width / 150)))
         let rows = Int(ceil(Double(n) / Double(cols)))
-        let topInset = deviceSafeAreaTop + 116
-        let bottomInsetV = deviceSafeAreaBottom + 96
-        let usableH = max(120, size.height - topInset - bottomInsetV)
-        let cellW = size.width / CGFloat(cols)
+        let topInset = chromeTop + 116
+        let bottomInsetV = safeInsets.bottom + 96
+        let usableH = max(120, playRect.height - topInset - (bottomInsetV - safeInsets.bottom))
+        let cellW = playRect.width / CGFloat(cols)
         let cellH = min(cellW, usableH / CGFloat(max(1, rows)))
         let cell = min(cellW, cellH)
-        let startX = cellW / 2
-        let startY = size.height - topInset - cellH / 2
+        let startX = playRect.minX + cellW / 2
+        let startY = playRect.maxY - topInset - cellH / 2
 
         for (i, node) in nodes.enumerated() {
             node.physicsBody?.isDynamic = false
