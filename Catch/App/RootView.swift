@@ -96,8 +96,9 @@ extension View {
 }
 
 /// 디바이스 디스플레이 코너 반경(없으면 근사값). UIScreen.main은 화면이 둘인 기기에서 모호하므로 씬의 화면을 본다.
-private var displayCornerRadius: CGFloat {
-    let screen = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.screen
+/// connectedScenes는 순서가 없는 집합이라 first로 고르면 외부 디스플레이·백그라운드 씬이 걸릴 수 있다 — 활성 씬만 본다.
+@MainActor private var displayCornerRadius: CGFloat {
+    let screen = UIApplication.shared.activeWindowScene?.screen
     return (screen?.value(forKey: "_displayCornerRadius") as? CGFloat) ?? 55
 }
 

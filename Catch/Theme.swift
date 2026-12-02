@@ -53,10 +53,17 @@ final class SafeAreaStore: ObservableObject {
 
     @MainActor
     func refresh() {
-        let new = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }.first?
-            .keyWindow?.safeAreaInsets ?? insets
+        let new = UIApplication.shared.activeWindowScene?.keyWindow?.safeAreaInsets ?? insets
         if new != insets { insets = new }
+    }
+}
+
+extension UIApplication {
+    /// 지금 화면에 떠 있는 윈도우 씬. connectedScenes는 순서 없는 집합이라 first로 고르면
+    /// 외부 디스플레이·백그라운드 씬이 걸릴 수 있다 — 활성 씬을 먼저 찾고 없으면 아무 씬이나.
+    @MainActor var activeWindowScene: UIWindowScene? {
+        let scenes = connectedScenes.compactMap { $0 as? UIWindowScene }
+        return scenes.first { $0.activationState == .foregroundActive } ?? scenes.first
     }
 }
 

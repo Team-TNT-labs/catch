@@ -2,7 +2,6 @@ import SwiftUI
 
 /// 스티커 상세 — 블러 배경 위 가운데 글로우 스티커. 탭하면 닫힌다.
 struct StickerDetailView: View {
-    @ObservedObject private var safeArea = SafeAreaStore.shared
     let catchId: UUID
     let imagePath: String
     let ownerId: UUID
@@ -33,9 +32,8 @@ struct StickerDetailView: View {
                 .frame(width: 560, height: 560).blur(radius: 36)
                 .allowsHitTesting(false)
 
-            stickerImage
-                .padding(.leading, 24 + deviceSafeAreaLeading)
-                .padding(.trailing, 24 + deviceSafeAreaTrailing)
+            // 이 뷰는 컨테이너 오버레이라 이미 안전영역 안쪽에 놓인다 — 여백을 또 더하지 않는다.
+            stickerImage.padding(.horizontal, 24)
         }
         .task {
             if image == nil { image = await loadBordered() }

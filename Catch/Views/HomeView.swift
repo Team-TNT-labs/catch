@@ -489,6 +489,8 @@ struct HomeView: View {
 /// 페이저가 안전영역을 무시하므로 inset은 키윈도우에서 읽고, 폴드 영역만 GeometryProxy(iOS 27.1 ReservedRegion)에서 읽는다.
 private struct JarGeometryObserver: View {
     let scene: StickerScene
+    /// 값이 바뀌면 body가 다시 평가돼 새 레이아웃의 GeometryProxy로 다시 읽는다.
+    @State private var recheck = 0
 
     var body: some View {
         GeometryReader { g in
@@ -496,26 +498,30 @@ private struct JarGeometryObserver: View {
                 .onAppear { push(g) }
                 .onChange(of: g.size) { _, _ in push(g) }
                 .onDeviceHingeChange { push(g) }
+                .onChange(of: recheck) { _, _ in apply(g) }
         }
         .ignoresSafeArea()
     }
 
     private func push(_ g: GeometryProxy) {
-        let apply = {
-            scene.safeInsets = deviceSafeAreaInsets
-            var fold: CGRect? = nil
-            if #available(iOS 27.1, *) {
-                if let r = g.reservedRegions(kind: .division).first(where: { $0.isActive }) {
-                    let f = r.frame   // SwiftUI(y 아래) → SpriteKit(y 위) 좌표
-                    fold = CGRect(x: f.minX, y: g.size.height - f.maxY, width: f.width, height: f.height)
-                }
+        apply(g)
+        // 창 inset·예약영역은 크기 변경보다 한 박자 늦게 갱신되는 경우가 있어 짧게 재확인한다.
+        // GeometryProxy는 그 레이아웃에서만 유효하므로 붙잡아 두지 않고, 새 레이아웃을 돌려 다시 읽는다.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { recheck += 1 }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { recheck += 1 }
+    }
+
+    /// 지금 레이아웃의 proxy로 씬에 안전영역·접힘선을 반영한다.
+    private func apply(_ g: GeometryProxy) {
+        scene.safeInsets = deviceSafeAreaInsets
+        var fold: CGRect? = nil
+        if #available(iOS 27.1, *) {
+            if let r = g.reservedRegions(kind: .division).first(where: { $0.isActive }) {
+                let f = r.frame   // SwiftUI(y 아래) → SpriteKit(y 위) 좌표
+                fold = CGRect(x: f.minX, y: g.size.height - f.maxY, width: f.width, height: f.height)
             }
-            scene.foldBarrier = fold
         }
-        apply()
-        // 창 inset·예약영역은 크기 변경보다 한 박자 늦게 갱신되는 경우가 있어 짧게 재적용.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: apply)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2, execute: apply)
+        scene.foldBarrier = fold
     }
 }
 
