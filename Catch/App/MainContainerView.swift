@@ -61,9 +61,6 @@ struct MainContainerView: View {
             // 하단 Liquid Glass 세그먼트
             if !capturing {
                 SetlogBottomBar(selection: $page)
-                    // 세로 상태바 열(Duo 바깥 화면)만큼 비워 놀이영역 가운데에 오게 — 씬의 바 충돌체와 같은 기준.
-                    .padding(.leading, deviceSafeAreaLeading)
-                    .padding(.trailing, deviceSafeAreaTrailing)
                     .padding(.bottom, 6 + deviceSafeAreaBottom)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }

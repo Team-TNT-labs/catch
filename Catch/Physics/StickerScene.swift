@@ -244,8 +244,8 @@ final class StickerScene: SKScene {
         barrierNode = nil
         guard let b = toolbarBarrier, size.width > 1, size.height > 1 else { return }
         let node = SKNode()
-        // bottomMargin은 안전영역 위에서 잰 값(하단 바와 같은 기준).
-        node.position = CGPoint(x: playRect.midX, y: playRect.minY + b.bottomMargin + b.height / 2)
+        // 하단 바는 화면 가운데 정렬이고, bottomMargin은 안전영역 위에서 잰 값 — 바와 같은 기준으로 둔다.
+        node.position = CGPoint(x: size.width / 2, y: playRect.minY + b.bottomMargin + b.height / 2)
         let body = SKPhysicsBody(rectangleOf: CGSize(width: b.width, height: b.height))
         body.isDynamic = false
         body.friction = 0.4

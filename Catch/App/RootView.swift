@@ -26,6 +26,10 @@ struct RootView: View {
         .preferredColorScheme(.dark)
         .animation(.easeInOut(duration: 0.25), value: auth.state)
         .background(SafeAreaObserver())
+        // iPhone Duo 바깥 화면·가로에서 시스템이 상태바와 바를 오른쪽 세로 열로 세우는데,
+        // 이 앱의 크롬은 상단 가로 바 하나뿐이라 세로 배치가 맞지 않는다. 가로 축으로 되돌린다
+        // (상태바가 상단으로 가고 trailing 안전영역이 사라진다).
+        .horizontalBarsOnly()
         .overlay { deviceFrame.allowsHitTesting(false) }
     }
 
@@ -69,6 +73,11 @@ private struct SafeAreaObserver: View {
 }
 
 extension View {
+    /// 세로 바 배치를 끄고 상단·하단 가로 바로 되돌린다(iOS 27.1+, iPhone Duo).
+    @ViewBuilder func horizontalBarsOnly() -> some View {
+        if #available(iOS 27.1, *) { self.toolbarVerticalBehavior(.disabled) } else { self }
+    }
+
     /// iOS 27.1+ 힌지 각도 변화(iPhone Duo)를 받는다. 그 이전 OS에선 아무것도 안 함.
     @ViewBuilder func onDeviceHingeChange(_ action: @escaping () -> Void) -> some View {
         if #available(iOS 27.1, *) { self.onHingeChange { _, _ in action() } } else { self }
