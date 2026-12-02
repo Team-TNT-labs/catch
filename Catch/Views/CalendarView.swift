@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// 날짜별 스티커 달력 — 하루가 한 줄이고, 그날 찍은 스티커가 한 자리에 겹쳐 쌓인다(최신이 맨 위).
-/// 줄을 누르면 그날 것들이 펼쳐진다.
+/// 날짜별 스티커 달력 — 한 달 격자에 그날 스티커가 칸보다 크게 붙는다(최신이 맨 위).
+/// 칸을 누르면 그날 것들이 펼쳐진다.
 struct CalendarView: View {
     @ObservedObject private var safeArea = SafeAreaStore.shared
     @StateObject private var model = CalendarModel()
@@ -13,47 +13,15 @@ struct CalendarView: View {
         ZStack {
             Theme.background.ignoresSafeArea()
 
-            ScrollView {
-                LazyVStack(spacing: 0) {
-                    ForEach(model.months, id: \.self) { month in
-                        Section {
-                            ForEach(model.days(in: month), id: \.self) { day in
-                                DayRow(day: day,
-                                       catches: model.catches(on: day),
-                                       isToday: cal.isDateInToday(day))
-                                    .contentShape(Rectangle())
-                                    .onTapGesture {
-                                        guard !model.catches(on: day).isEmpty else { return }
-                                        withAnimation(.spring(response: 0.36, dampingFraction: 0.84)) {
-                                            openDay = day
-                                        }
-                                    }
-                            }
-                        } header: {
-                            monthHeader(month)
-                        }
-                    }
-                }
-                .padding(.leading, 16 + deviceSafeAreaLeading)
-                .padding(.trailing, 16 + deviceSafeAreaTrailing)
-                .padding(.bottom, deviceBottomBarInset + SetlogBottomBar.pillHeight + 16)
+            VStack(spacing: 8) {
+                header
+                weekdays
+                grid
             }
-            .scrollIndicators(.hidden)
-            .safeAreaPadding(.top, deviceSafeAreaTop + 4)
-            // 스크롤한 내용이 상태바 밑으로 그대로 지나가면 지저분하다 — 위쪽을 배경색으로 덮는다.
-            .overlay(alignment: .top) {
-                LinearGradient(colors: [.black, .black, .black.opacity(0)],
-                               startPoint: .top, endPoint: .bottom)
-                    .frame(height: deviceSafeAreaTop + 16)
-                    .ignoresSafeArea()
-                    .allowsHitTesting(false)
-            }
-
-            if model.isEmpty {
-                Text("아직 모은 스티커가 없어요")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Theme.muted)
-            }
+            .padding(.top, deviceSafeAreaTop + 6)
+            .padding(.leading, 12 + deviceSafeAreaLeading)
+            .padding(.trailing, 12 + deviceSafeAreaTrailing)
+            .padding(.bottom, deviceBottomBarInset + SetlogBottomBar.pillHeight + 10)
 
             if let day = openDay {
                 DaySpreadView(day: day, catches: model.catches(on: day)) {
@@ -65,71 +33,127 @@ struct CalendarView: View {
         .task { await model.load() }
     }
 
-    private func monthHeader(_ month: Date) -> some View {
-        Text(model.monthTitle(month))
-            .font(.system(size: 13, weight: .heavy))
-            .foregroundStyle(Theme.muted)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 8)
-            .background(Theme.background)
+    // MARK: - 머리말(월 이동)
+
+    private var header: some View {
+        HStack {
+            stepButton("chevron.left") { model.step(-1) }
+            Spacer()
+            Text(model.monthTitle)
+                .font(.system(size: 19, weight: .heavy))
+                .foregroundStyle(Theme.ink)
+            Spacer()
+            stepButton("chevron.right") { model.step(1) }
+                .opacity(model.canStepForward ? 1 : 0.25)
+                .disabled(!model.canStepForward)
+        }
+        .padding(.horizontal, 4)
     }
-}
 
-// MARK: - 하루 한 줄
+    private func stepButton(_ icon: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(Theme.lime)
+                .frame(width: 34, height: 34)
+                .background(Circle().fill(Theme.surface.opacity(0.7)))
+        }
+    }
 
-private struct DayRow: View {
-    let day: Date
-    let catches: [CloudCatch]
-    let isToday: Bool
-
-    /// 쌓인 더미가 차지하는 자리.
-    private let pile: CGFloat = 132
-
-    var body: some View {
-        HStack(alignment: .center, spacing: 14) {
-            VStack(spacing: 2) {
-                Text("\(Calendar.current.component(.day, from: day))")
-                    .font(.system(size: 26, weight: .heavy, design: .rounded))
-                    .foregroundStyle(isToday ? .black : Theme.ink)
-                    .frame(width: 42, height: 42)
-                    .background {
-                        if isToday { Circle().fill(Theme.lime) }
-                    }
-                Text(weekday)
-                    .font(.system(size: 11, weight: .semibold))
+    private var weekdays: some View {
+        HStack(spacing: 0) {
+            ForEach(model.weekdaySymbols, id: \.self) { s in
+                Text(s)
+                    .font(.system(size: 10, weight: .bold))
                     .foregroundStyle(Theme.muted)
-            }
-            .frame(width: 46)
-
-            if catches.isEmpty {
-                emptySlot
-            } else {
-                StickerPile(catches: catches, side: pile * 0.62)
-                    .frame(height: pile)
                     .frame(maxWidth: .infinity)
             }
         }
-        .padding(.vertical, 6)
     }
 
-    private var emptySlot: some View {
-        RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [5, 5]))
-            .foregroundStyle(Theme.muted.opacity(0.35))
-            .frame(height: pile * 0.52)
-            .frame(maxWidth: .infinity)
-            .overlay {
-                Text(isToday ? "오늘은 아직" : " ")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Theme.muted.opacity(0.8))
+    // MARK: - 한 달 격자
+
+    private var grid: some View {
+        GeometryReader { g in
+            let cols = 7
+            let cell = g.size.width / CGFloat(cols)
+            let rows = max(5, Int(ceil(Double(model.slots.count) / 7.0)))
+            let rowH = max(58, g.size.height / CGFloat(rows))
+
+            VStack(spacing: 0) {
+                ForEach(0..<rows, id: \.self) { r in
+                    HStack(spacing: 0) {
+                        ForEach(0..<cols, id: \.self) { c in
+                            let i = r * cols + c
+                            if i < model.slots.count, let day = model.slots[i].day {
+                                DayCell(day: day,
+                                        catches: model.catches(on: day),
+                                        isToday: cal.isDateInToday(day),
+                                        width: cell, height: rowH)
+                                    .onTapGesture {
+                                        guard !model.catches(on: day).isEmpty else { return }
+                                        withAnimation(.spring(response: 0.36, dampingFraction: 0.84)) {
+                                            openDay = day
+                                        }
+                                    }
+                            } else {
+                                EmptySlot().frame(width: cell, height: rowH)
+                            }
+                        }
+                    }
+                    .zIndex(Double(rows - r))   // 윗줄 스티커가 아랫줄 위로 삐져나와도 잘리지 않게
+                }
+                Spacer(minLength: 0)
             }
+        }
     }
+}
 
-    private var weekday: String {
-        let f = DateFormatter()
-        f.locale = .current
-        f.setLocalizedDateFormatFromTemplate("EEE")
-        return f.string(from: day)
+// MARK: - 하루 칸
+
+private struct DayCell: View {
+    let day: Date
+    let catches: [CloudCatch]
+    let isToday: Bool
+    let width: CGFloat
+    let height: CGFloat
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            EmptySlot()
+
+            // 칸보다 크게 붙는다 — 종이 달력에 스티커를 붙인 것처럼 경계를 넘는다.
+            if !catches.isEmpty {
+                // 칸의 짧은 변 기준 — 넓은 화면(Duo 펼침)에서 가로로만 커져 옆 칸을 덮는 걸 막는다.
+                StickerPile(catches: catches, side: min(width, height) * 1.12)
+                    .frame(width: width, height: height)
+            }
+
+            // 날짜는 스티커 위에 — 가려지면 달력 구실을 못 한다.
+            Text("\(Calendar.current.component(.day, from: day))")
+                .font(.system(size: 10, weight: .bold, design: .rounded))
+                .foregroundStyle(isToday ? .black : Theme.ink.opacity(0.75))
+                .frame(width: 17, height: 17)
+                .background {
+                    if isToday { Circle().fill(Theme.lime) }
+                    else { Circle().fill(.black.opacity(0.55)) }
+                }
+                .padding(.leading, 3)
+                .padding(.top, 3)
+        }
+        .frame(width: width, height: height)
+        .contentShape(Rectangle())
+    }
+}
+
+/// 칸 바탕 — 아주 옅은 구분선만. 스티커가 주인공이다.
+private struct EmptySlot: View {
+    var body: some View {
+        Rectangle()
+            .fill(Color.white.opacity(0.025))
+            .overlay(alignment: .bottom) {
+                Rectangle().fill(Color.white.opacity(0.06)).frame(height: 0.5)
+            }
     }
 }
 
@@ -149,18 +173,18 @@ private struct StickerPile: View {
             ForEach(Array(shown.enumerated()).reversed(), id: \.element.id) { i, c in
                 EqualAreaSticker(path: c.bodyPath ?? c.imagePath, side: side * depth(i))
                     .rotationEffect(.degrees(angle(i)))
-                    .offset(x: CGFloat(i) * 7, y: CGFloat(i) * 5)
-                    .shadow(color: .black.opacity(0.5), radius: 5, x: 0, y: 3)
+                    .offset(x: CGFloat(i) * side * 0.07, y: CGFloat(i) * side * 0.05)
+                    .shadow(color: .black.opacity(0.55), radius: side * 0.05, x: 0, y: side * 0.025)
                     .zIndex(Double(shown.count - i))
             }
 
             if catches.count > shown.count {
                 Text("+\(catches.count - shown.count)")
-                    .font(.system(size: 11, weight: .heavy))
+                    .font(.system(size: 9, weight: .heavy))
                     .foregroundStyle(.black)
-                    .padding(.horizontal, 7).padding(.vertical, 3)
+                    .padding(.horizontal, 5).padding(.vertical, 2)
                     .background(Capsule().fill(Theme.lime))
-                    .offset(x: side * 0.62, y: side * 0.5)
+                    .offset(x: side * 0.38, y: side * 0.4)
             }
         }
     }
@@ -188,9 +212,9 @@ private struct EqualAreaSticker: View {
             if let image {
                 let s = image.size
                 let k = side / max(1, sqrt(s.width * s.height))
-                // 극단적으로 길쭉한 스티커는 한 변을 제한해 줄을 넘지 않게.
-                let w = min(s.width * k, side * 1.5)
-                let h = min(s.height * k, side * 1.5)
+                // 극단적으로 길쭉한 스티커는 한 변을 제한해 옆 칸까지 덮지 않게.
+                let w = min(s.width * k, side * 1.45)
+                let h = min(s.height * k, side * 1.45)
                 Image(uiImage: image).resizable().scaledToFit()
                     .frame(width: w, height: h)
             } else {
@@ -265,13 +289,13 @@ private struct DaySpreadView: View {
 @MainActor
 private final class CalendarModel: ObservableObject {
     @Published private(set) var byDay: [Date: [CloudCatch]] = [:]
-    /// 보여줄 날짜 — 스티커가 있는 날 + 오늘, 최신순.
-    @Published private(set) var allDays: [Date] = []
+    @Published private(set) var month: Date = Date()
 
     private let cal = Calendar.current
     private let repo = CatchRepository.shared
 
-    var isEmpty: Bool { byDay.isEmpty }
+    /// 격자 한 칸 — 앞쪽 빈칸은 day가 nil.
+    struct Slot: Hashable { let index: Int; let day: Date? }
 
     func load() async {
         var map: [Date: [CloudCatch]] = [:]
@@ -279,36 +303,48 @@ private final class CalendarModel: ObservableObject {
             guard repo.hasLocalImage(c), let d = repo.caughtDate(for: c) else { continue }
             map[cal.startOfDay(for: d), default: []].append(c)
         }
+        // 같은 날 안에서 최신이 앞(= 맨 위).
         for (k, v) in map {
             map[k] = v.sorted { (repo.caughtDate(for: $0) ?? .distantPast) > (repo.caughtDate(for: $1) ?? .distantPast) }
         }
         byDay = map
-
-        var days = Set(map.keys)
-        days.insert(cal.startOfDay(for: Date()))   // 오늘은 비어 있어도 자리를 둔다
-        allDays = days.sorted(by: >)
     }
 
     func catches(on day: Date) -> [CloudCatch] { byDay[cal.startOfDay(for: day)] ?? [] }
 
-    /// 날짜가 있는 달들(최신순).
-    var months: [Date] {
-        var seen: [Date] = []
-        for d in allDays {
-            guard let m = cal.date(from: cal.dateComponents([.year, .month], from: d)) else { continue }
-            if seen.last != m { seen.append(m) }
-        }
-        return seen
+    func step(_ delta: Int) {
+        guard let m = cal.date(byAdding: .month, value: delta, to: month) else { return }
+        withAnimation(.easeInOut(duration: 0.2)) { month = m }
     }
 
-    func days(in month: Date) -> [Date] {
-        allDays.filter { cal.isDate($0, equalTo: month, toGranularity: .month) }
-    }
+    var canStepForward: Bool { !cal.isDate(month, equalTo: Date(), toGranularity: .month) }
 
-    func monthTitle(_ month: Date) -> String {
+    var monthTitle: String {
         let f = DateFormatter()
         f.locale = .current
         f.setLocalizedDateFormatFromTemplate("yMMMM")
         return f.string(from: month)
+    }
+
+    /// 로케일 기준 요일 머리글(주 시작 요일을 따른다).
+    var weekdaySymbols: [String] {
+        let s = cal.shortStandaloneWeekdaySymbols
+        let first = cal.firstWeekday - 1
+        return Array(s[first...] + s[..<first])
+    }
+
+    /// 이번 달 격자 칸들(앞쪽 빈칸 포함).
+    var slots: [Slot] {
+        guard let range = cal.range(of: .day, in: .month, for: month),
+              let first = cal.date(from: cal.dateComponents([.year, .month], from: month))
+        else { return [] }
+        let lead = (cal.component(.weekday, from: first) - cal.firstWeekday + 7) % 7
+        var out: [Slot] = (0..<lead).map { Slot(index: -$0 - 1, day: nil) }
+        for d in range {
+            if let day = cal.date(byAdding: .day, value: d - 1, to: first) {
+                out.append(Slot(index: d, day: day))
+            }
+        }
+        return out
     }
 }

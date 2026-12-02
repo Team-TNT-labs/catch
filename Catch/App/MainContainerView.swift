@@ -14,6 +14,8 @@ struct MainContainerView: View {
 
     // 스크롤 위치 = 단일 진실원천(표준 옵셔널 바인딩).
     @State private var page: CatchMode? = .jar
+    /// 마지막으로 머물던 탭 — 스크롤 중 page가 잠깐 nil이 되므로 재고정 때 이 값으로 되돌린다.
+    @State private var lastPage: CatchMode = .jar
 
     // 사진첩 피커도 컨테이너가 소유(페이저 자식 재렌더 한계 회피 — ScanRevealView와 동일).
     @State private var showPhotoPicker = false
@@ -136,6 +138,7 @@ struct MainContainerView: View {
         }
         .task { await camera.prepare() }
         .onChange(of: page, initial: true) { _, p in
+            if let p { lastPage = p }
             // repinPage()가 스크롤 재고정을 위해 한 프레임 nil을 쓴다 — 그때 세션을 끊으면
             // 접거나 돌릴 때마다 카메라가 검게 깜빡이고 다시 준비된다.
             guard let p else { return }
@@ -184,7 +187,7 @@ struct MainContainerView: View {
 
     /// 레이아웃이 끝난 다음 프레임에 같은 페이지를 다시 써서 스크롤 위치를 페이지 경계에 맞춘다.
     private func repinPage() {
-        let p = page ?? .jar
+        let p = page ?? lastPage
         var t = Transaction(); t.disablesAnimations = true
         withTransaction(t) { page = nil }
         DispatchQueue.main.async {
