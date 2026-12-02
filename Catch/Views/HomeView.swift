@@ -352,7 +352,7 @@ struct HomeView: View {
         .task {
             // 하단 커스텀 툴바(가운데 알약) 충돌 바디 설정 — 스티커가 바에 안 가려지게.
             // 실제 보이는 알약 치수(SetlogBottomBar)에서 계산 → 탭 수가 바뀌어도 자동 정렬.
-            holder.scene.toolbarBarrier = (width: SetlogBottomBar.pillWidth, height: SetlogBottomBar.pillHeight, bottomMargin: 6)
+            holder.scene.toolbarBarrier = (width: SetlogBottomBar.pillWidth, height: SetlogBottomBar.pillHeight, bottomMargin: deviceBottomBarInset)
             holder.scene.safeInsets = deviceSafeAreaInsets
             await holder.loadMineIfNeeded()
         }
@@ -412,8 +412,13 @@ struct HomeView: View {
 
     /// 상단 크롬의 기본 기준선(상태바 아래).
     private var barTop: CGFloat { deviceSafeAreaTop + 4 }
-    /// 로고 기준선 — 좌상단이 상태바에 안 가리는 기기(Duo)는 모서리까지 올린다.
-    private var logoTop: CGFloat { deviceTopLeadingIsFree ? 12 : barTop }
+    /// 로고 기준선 — 좌상단이 비어 있는 기기(Duo)는 상태바와 같은 높이에 맞춘다.
+    /// 안전영역 띠 가운데에서 7pt 아래가 시계 중심과 일치(Duo 실측: 띠 82pt, 시계 중심 48pt).
+    private var logoTop: CGFloat {
+        guard deviceTopLeadingIsFree else { return barTop }
+        return max(12, (deviceSafeAreaTop - Self.logoHeight) / 2 + 7)
+    }
+    private static let logoHeight: CGFloat = 26
 
     private var topBar: some View {
         ZStack(alignment: .top) {
@@ -440,7 +445,7 @@ struct HomeView: View {
                 } else if UIImage(named: "CatchLogo") != nil {
                     // 로고는 좌상단 모서리로(Duo는 그 자리가 상태바 밖이라 비어 있다).
                     Image("CatchLogo").renderingMode(.template).resizable().scaledToFit()
-                        .foregroundStyle(Theme.lime).frame(height: 26)
+                        .foregroundStyle(Theme.lime).frame(height: Self.logoHeight)
                         .padding(.top, logoTop)
                 } else {
                     Text("catch").font(.system(size: 24, weight: .heavy)).foregroundStyle(Theme.lime)

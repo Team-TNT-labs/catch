@@ -61,7 +61,7 @@ struct MainContainerView: View {
             // 하단 Liquid Glass 세그먼트
             if !capturing {
                 SetlogBottomBar(selection: $page)
-                    .padding(.bottom, 6 + deviceSafeAreaBottom)
+                    .padding(.bottom, deviceBottomBarPadding)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
