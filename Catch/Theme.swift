@@ -73,10 +73,8 @@ final class SafeAreaStore: ObservableObject {
 @MainActor var deviceTopLeadingIsFree: Bool { SafeAreaStore.shared.isFoldable }
 
 /// 하단 바 아래쪽 여백 — 화면 아래 끝에서 잰 절대값. 씬의 바 충돌체도 이 값을 쓴다.
-/// Duo는 홈 인디케이터 띠만큼 띄우면 바가 너무 높이 떠 보여서 화면 끝 가까이 내린다.
-@MainActor var deviceBottomBarInset: CGFloat {
-    SafeAreaStore.shared.isFoldable ? 8 : deviceSafeAreaBottom + 6
-}
+/// 홈 인디케이터 바로 위에 놓는다. 접히는 기기도 같다.
+@MainActor var deviceBottomBarInset: CGFloat { deviceSafeAreaBottom + 6 }
 
 /// 위 값을 안전영역 안에 놓인 하단 바의 패딩으로 환산(안전영역만큼 이미 떠 있으므로 뺀다).
 @MainActor var deviceBottomBarPadding: CGFloat { deviceBottomBarInset - deviceSafeAreaBottom }
