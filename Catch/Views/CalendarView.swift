@@ -131,6 +131,18 @@ private struct DayCell: View {
                     .frame(width: width, height: height)
             }
 
+            // 남은 장수는 칸 모서리에 — 더미에 붙이면 칸 밖으로 잘린다.
+            if catches.count > 3 {
+                Text("+\(catches.count - 3)")
+                    .font(.system(size: 9, weight: .heavy))
+                    .foregroundStyle(.black)
+                    .padding(.horizontal, 4).padding(.vertical, 1)
+                    .background(Capsule().fill(Theme.lime))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                    .padding(.trailing, 2)
+                    .padding(.bottom, 2)
+            }
+
             // 날짜는 스티커 위에 — 가려지면 달력 구실을 못 한다.
             Text("\(Calendar.current.component(.day, from: day))")
                 .font(.system(size: 10, weight: .bold, design: .rounded))
@@ -164,70 +176,70 @@ private struct EmptySlot: View {
 /// 한 자리에 겹쳐 쌓인 스티커. 최신이 맨 위, 아래로 갈수록 살짝 돌아가며 작아진다.
 private struct StickerPile: View {
     let catches: [CloudCatch]
-    /// 기준 한 변 — 비율이 달라도 '보이는 넓이'를 이 값의 제곱으로 맞춘다.
+    /// 스티커 폭 — 어느 스티커든 이 폭으로 맞춘다.
     let side: CGFloat
-    /// 한 변의 상한 — 길쭉한 스티커가 칸을 넘지 않게.
+    /// 높이 상한 — 길쭉한 스티커가 칸을 넘지 않게.
     var limit: CGFloat = .greatestFiniteMagnitude
 
-    private var shown: [CloudCatch] { Array(catches.prefix(4)) }
+    private var shown: [CloudCatch] { Array(catches.prefix(3)) }
 
     var body: some View {
         ZStack {
             // 오래된 것부터 그려야 최신이 맨 위로 온다.
             ForEach(Array(shown.enumerated()).reversed(), id: \.element.id) { i, c in
-                EqualAreaSticker(path: c.bodyPath ?? c.imagePath, side: side * depth(i), limit: limit)
+                EvenWidthSticker(path: c.bodyPath ?? c.imagePath,
+                                 width: side * depth(i), maxHeight: limit)
                     .rotationEffect(.degrees(angle(i)))
-                    .offset(x: CGFloat(i) * side * 0.04, y: CGFloat(i) * side * 0.03)
+                    .offset(x: CGFloat(i) * side * 0.05, y: CGFloat(i) * side * 0.035)
                     .shadow(color: .black.opacity(0.5), radius: side * 0.045, x: 0, y: side * 0.02)
                     .zIndex(Double(shown.count - i))
             }
 
-            if catches.count > shown.count {
-                Text("+\(catches.count - shown.count)")
-                    .font(.system(size: 9, weight: .heavy))
-                    .foregroundStyle(.black)
-                    .padding(.horizontal, 5).padding(.vertical, 2)
-                    .background(Capsule().fill(Theme.lime))
-                    .offset(x: side * 0.42, y: side * 0.44)
-            }
         }
     }
 
-    /// 아래 장일수록 조금씩 작게 — 깊이감.
-    private func depth(_ i: Int) -> CGFloat { 1 - CGFloat(i) * 0.06 }
+    /// 아래 장일수록 아주 조금씩만 작게 — 폭은 거의 같아야 한다.
+    private func depth(_ i: Int) -> CGFloat { 1 - CGFloat(i) * 0.04 }
 
-    /// 더미처럼 보이도록 좌우로 번갈아 기울인다(항상 같은 값이라 다시 그려도 안 흔들린다).
+    /// 맨 위는 거의 반듯하게, 아래로 갈수록 좌우로 더 기울여 부채처럼 퍼뜨린다.
+    /// 고정값이라 다시 그려도 흔들리지 않는다.
     private func angle(_ i: Int) -> Double {
-        let steps: [Double] = [-4, 5, -8, 9]
+        let steps: [Double] = [-3, 7, -11]
         return steps[i % steps.count]
     }
 }
 
-/// 비율이 제각각인 스티커를 보이는 넓이가 서로 비슷하도록 맞춰 그린다.
-/// 가로로 긴 스티커가 작아 보이고 세로로 긴 스티커만 커 보이는 문제를 없앤다.
-private struct EqualAreaSticker: View {
+/// 비율이 제각각인 스티커의 '폭'을 거의 같게 맞춰 그린다.
+/// 세로로 아주 긴 스티커만 높이 한도에 걸려 조금 좁아진다.
+private struct EvenWidthSticker: View {
     let path: String
-    let side: CGFloat
-    var limit: CGFloat = .greatestFiniteMagnitude
+    /// 목표 폭.
+    let width: CGFloat
+    /// 높이 한도(칸을 넘지 않게).
+    var maxHeight: CGFloat = .greatestFiniteMagnitude
 
     @State private var image: UIImage?
 
     var body: some View {
         Group {
             if let image {
-                let s = image.size
-                let k = side / max(1, sqrt(s.width * s.height))
-                // 극단적으로 길쭉한 스티커는 한 변을 제한해 옆 칸까지 덮지 않게.
-                let cap = min(limit, side * 1.45)
-                let w = min(s.width * k, cap)
-                let h = min(s.height * k, cap)
+                let size = frame(for: image.size)
                 Image(uiImage: image).resizable().scaledToFit()
-                    .frame(width: w, height: h)
+                    .frame(width: size.width, height: size.height)
             } else {
-                Color.clear.frame(width: side, height: side)
+                Color.clear.frame(width: width, height: width)
             }
         }
         .task(id: path) { image = await BorderedSticker.image(path: path) }
+    }
+
+    private func frame(for s: CGSize) -> CGSize {
+        guard s.width > 0, s.height > 0 else { return CGSize(width: width, height: width) }
+        var w = width
+        var h = width * (s.height / s.width)
+        let cap = min(maxHeight, width * 1.3)
+        if h > cap { w *= cap / h; h = cap }
+        return CGSize(width: w, height: h)
     }
 }
 
@@ -272,7 +284,7 @@ private struct DaySpreadView: View {
     private var grid: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: columns), spacing: 16) {
             ForEach(Array(catches.enumerated()), id: \.element.id) { i, c in
-                EqualAreaSticker(path: c.bodyPath ?? c.imagePath, side: columns == 1 ? 220 : 130)
+                EvenWidthSticker(path: c.bodyPath ?? c.imagePath, width: columns == 1 ? 200 : 120)
                     .scaleEffect(spread ? 1 : 0.5)
                     .opacity(spread ? 1 : 0)
                     .animation(.spring(response: 0.44, dampingFraction: 0.74)
