@@ -15,9 +15,10 @@ UID = "76443555-0c0d-4ef7-a72a-ed7d7b7e3b59"   # 로컬 사용자 폴더 이름 
 REF = datetime.datetime(2001, 1, 1, tzinfo=datetime.timezone.utc)
 
 # (파일, 채집 날짜). 9일에 세 장 → 달력에 +2. 같은 날 첫 줄이 그날의 대표로 뜬다.
-PLAN = [("keyboard.png", 2),
+PLAN = [("keyboard.png", 2), ("cybertruck.png", 5),
         ("cat.png", 9), ("bowl.png", 9), ("key.png", 9),
-        ("actioncam.png", 16), ("airpods.png", 24)]
+        ("badge.png", 12), ("actioncam.png", 16),
+        ("delorean.png", 20), ("airpods.png", 24)]
 
 # 항아리·격자에 함께 뜨는 폴더. 기존 리스팅과 같은 모양·색으로 둔다.
 # shape: 0 원 1 사각 2 삼각 3 별 4 육각 5 하트 / color: FolderPalette.hexes 인덱스
