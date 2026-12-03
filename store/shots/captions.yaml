@@ -1,0 +1,19 @@
+# iPhone Duo 바깥 화면(1398x2034, IPHONE_DUO) 스토어 스크린샷 캡션.
+# 6.5" 세트와 같은 결 — 검은 바탕, 흰 굵은 제목 + 흰 설명. 앱이 화면 테두리에 라임 선을 직접 그리므로
+# 합성할 때 따로 기기 프레임을 씌우지 않는다.
+# 합성: compose-all.py → out/<로케일>/   캡처: capture.sh → raw/<슬라이드>.png
+# 캡션 안의 \n 은 줄바꿈. 한국어는 띄어쓰기로 못 접으니 꼭 넣는다.
+slides:            # 순서 = 스토어 순서
+  - hero
+  - jar
+  - grid
+  - calendar
+  - spread
+
+captions:
+  ko:
+    hero:     {headline: "찍으면 바로 스티커", subhead: "배경은 알아서 지워져요."}
+    jar:      {headline: "모을수록 쌓이는 재미", subhead: "채집통에 툭 던져 넣으면\n스티커들이 차곡차곡 쌓여요"}
+    grid:     {headline: "모아둔 걸 한눈에", subhead: "격자로 펼쳐서 전부 한 번에."}
+    calendar: {headline: "이제 달력에도 붙어요", subhead: "그날 찍은 스티커가\n날짜 칸에 그대로 붙습니다"}
+    spread:   {headline: "그날의 스티커 펼쳐보기", subhead: "날짜를 누르면 펼쳐지고\n대표로 보일 한 장을 고를 수 있어요"}
