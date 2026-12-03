@@ -41,7 +41,7 @@ struct MainContainerView: View {
                         HomeView(holder: holder)
                     }
                     pageView(.calendar) {
-                        CalendarView(selection: daySpread)
+                        CalendarView(selection: daySpread, holder: holder)
                     }
                 }
                 .scrollTargetLayout()

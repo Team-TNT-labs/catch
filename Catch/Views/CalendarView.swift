@@ -34,6 +34,9 @@ final class DaySpreadSelection: ObservableObject {
 /// 칸을 누르면 그날 것들이 펼쳐진다.
 struct CalendarView: View {
     @ObservedObject var selection: DaySpreadSelection
+    /// 스티커가 늘거나 줄면 달력을 다시 읽는다.
+    /// 페이저는 앱이 켜질 때 모든 페이지를 만들어 두므로, 처음 한 번만 읽으면 그 뒤 찍은 게 안 들어온다.
+    @ObservedObject var holder: SceneHolder
     @ObservedObject private var safeArea = SafeAreaStore.shared
     @StateObject private var model = CalendarModel()
 
@@ -53,7 +56,7 @@ struct CalendarView: View {
             .padding(.trailing, 12 + deviceSafeAreaTrailing)
             .padding(.bottom, deviceBottomBarInset + SetlogBottomBar.pillHeight + 10)
         }
-        .task { await model.load() }
+        .task(id: holder.catches.count) { await model.load() }
         // 펼친 화면을 닫으면 그동안 바꾼 대표를 반영한다.
         .onChange(of: selection.day) { _, day in if day == nil { model.reloadCovers() } }
     }
@@ -255,10 +258,11 @@ struct DaySpreadView: View {
                 .contentShape(Rectangle())
                 .onTapGesture { onClose() }
 
-            // 적으면 가운데, 많으면 스크롤 — 장수에 상관없이 잘리지 않게 한 틀로 처리한다.
+            // 장수에 맞춰 스티커 크기를 정해 화면을 채운다. 많아서 다 안 들어가면 스크롤.
             GeometryReader { g in
+                let side = stickerWidth(in: g.size)
                 ScrollView {
-                    VStack(spacing: 18) {
+                    VStack(spacing: 16) {
                         VStack(spacing: 4) {
                             Text(title)
                                 .font(.system(size: 17, weight: .heavy))
@@ -270,7 +274,7 @@ struct DaySpreadView: View {
                             }
                         }
                         .opacity(spread ? 1 : 0)
-                        grid
+                        grid(side)
                     }
                     .frame(minHeight: g.size.height, alignment: .center)
                 }
@@ -279,25 +283,28 @@ struct DaySpreadView: View {
             }
             .padding(.horizontal, 22 + deviceSafeAreaLeading)
             .padding(.top, deviceSafeAreaTop + 12)
-            .padding(.bottom, deviceBottomBarInset + SetlogBottomBar.pillHeight + 12)
+            // 이 화면은 탭바까지 덮는다 — 탭바 자리를 비워 두면 세로가 괜히 짧아진다.
+            .padding(.bottom, deviceSafeAreaBottom + 16)
         }
         .onAppear { spread = true }
     }
 
+    /// 칸 수와 남은 높이에 맞춰 스티커 폭을 정한다 — 적으면 큼직하게, 많으면 작게.
+    private func stickerWidth(in size: CGSize) -> CGFloat {
+        let cols = CGFloat(columns)
+        let rows = max(1, ceil(Double(catches.count) / Double(columns)))
+        let byWidth = (size.width - 16 * (cols - 1)) / cols
+        let byHeight = (size.height - 60 - 16 * (CGFloat(rows) - 1)) / CGFloat(rows) / 1.3
+        return max(96, min(byWidth, byHeight, 260))
+    }
+
     private var columns: Int { catches.count <= 2 ? max(1, catches.count) : (catches.count <= 6 ? 2 : 3) }
 
-    private var grid: some View {
+    private func grid(_ side: CGFloat) -> some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: columns), spacing: 16) {
             ForEach(Array(catches.enumerated()), id: \.element.id) { i, c in
                 let picked = c.id == coverId
-                EvenWidthSticker(path: c.bodyPath ?? c.imagePath, width: columns == 1 ? 200 : 120)
-                    .padding(6)
-                    .background {
-                        if picked {
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .strokeBorder(Theme.lime, lineWidth: 2.5)
-                        }
-                    }
+                EvenWidthSticker(path: c.bodyPath ?? c.imagePath, width: side)
                     .overlay(alignment: .topTrailing) {
                         if picked {
                             Image(systemName: "checkmark")
