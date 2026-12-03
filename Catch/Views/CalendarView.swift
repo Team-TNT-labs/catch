@@ -1,11 +1,30 @@
 import SwiftUI
 
+/// 펼쳐 볼 날짜 — 컨테이너가 소유한다.
+/// ⚠️ 전체 화면 오버레이를 페이저 자식(CalendarView) 안에서 그리면 바깥 레이아웃이 밀려
+/// 하단 탭바가 화면 밖으로 내려간다. 스티커 상세·스캔과 같은 규칙으로 컨테이너에서 그린다.
+@MainActor
+final class DaySpreadSelection: ObservableObject {
+    @Published var day: Date?
+    @Published var catches: [CloudCatch] = []
+
+    func open(_ day: Date, _ catches: [CloudCatch]) {
+        self.day = day
+        self.catches = catches
+    }
+
+    func close() {
+        day = nil
+        catches = []
+    }
+}
+
 /// 날짜별 스티커 달력 — 한 달 격자에 그날 스티커가 칸보다 크게 붙는다(최신이 맨 위).
 /// 칸을 누르면 그날 것들이 펼쳐진다.
 struct CalendarView: View {
+    @ObservedObject var selection: DaySpreadSelection
     @ObservedObject private var safeArea = SafeAreaStore.shared
     @StateObject private var model = CalendarModel()
-    @State private var openDay: Date?
 
     private let cal = Calendar.current
 
@@ -22,13 +41,6 @@ struct CalendarView: View {
             .padding(.leading, 12 + deviceSafeAreaLeading)
             .padding(.trailing, 12 + deviceSafeAreaTrailing)
             .padding(.bottom, deviceBottomBarInset + SetlogBottomBar.pillHeight + 10)
-
-            if let day = openDay {
-                DaySpreadView(day: day, catches: model.catches(on: day)) {
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) { openDay = nil }
-                }
-                .transition(.opacity)
-            }
         }
         .task { await model.load() }
     }
@@ -91,9 +103,10 @@ struct CalendarView: View {
                                         isToday: cal.isDateInToday(day),
                                         width: cell, height: rowH)
                                     .onTapGesture {
-                                        guard !model.catches(on: day).isEmpty else { return }
+                                        let items = model.catches(on: day)
+                                        guard !items.isEmpty else { return }
                                         withAnimation(.spring(response: 0.36, dampingFraction: 0.84)) {
-                                            openDay = day
+                                            selection.open(day, items)
                                         }
                                     }
                             } else {
@@ -211,7 +224,7 @@ private struct StickerPile: View {
 
 /// 비율이 제각각인 스티커의 '폭'을 거의 같게 맞춰 그린다.
 /// 세로로 아주 긴 스티커만 높이 한도에 걸려 조금 좁아진다.
-private struct EvenWidthSticker: View {
+struct EvenWidthSticker: View {
     let path: String
     /// 목표 폭.
     let width: CGFloat
@@ -245,7 +258,7 @@ private struct EvenWidthSticker: View {
 
 // MARK: - 눌렀을 때 펼쳐지는 화면
 
-private struct DaySpreadView: View {
+struct DaySpreadView: View {
     let day: Date
     let catches: [CloudCatch]
     var onClose: () -> Void

@@ -11,6 +11,8 @@ struct MainContainerView: View {
     @StateObject private var camera = CameraController()
     // 촬영 플로우 상태는 컨테이너가 소유 — 페이저 자식 뷰 갱신이 막히지 않도록.
     @StateObject private var flow = CameraFlowModel()
+    // 달력에서 펼쳐 보는 날 — 오버레이는 컨테이너가 그린다(페이저 자식에선 레이아웃이 밀린다).
+    @StateObject private var daySpread = DaySpreadSelection()
 
     // 스크롤 위치 = 단일 진실원천(표준 옵셔널 바인딩).
     @State private var page: CatchMode? = .jar
@@ -39,7 +41,7 @@ struct MainContainerView: View {
                         HomeView(holder: holder)
                     }
                     pageView(.calendar) {
-                        CalendarView()
+                        CalendarView(selection: daySpread)
                     }
                 }
                 .scrollTargetLayout()
@@ -90,6 +92,15 @@ struct MainContainerView: View {
         }
         .animation(.easeInOut(duration: 0.2), value: flow.captured != nil)
         // 스티커 상세 — 시트 대신 컨테이너 오버레이(하단 바까지 덮음). 스프링으로 팝업.
+        .overlay {
+            if let day = daySpread.day {
+                DaySpreadView(day: day, catches: daySpread.catches) {
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) { daySpread.close() }
+                }
+                .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: daySpread.day)
         .overlay {
             if let c = holder.focused {
                 StickerDetailView(
