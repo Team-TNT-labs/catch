@@ -11,3 +11,6 @@ xcuserdata/
 # OMC working state (plans/prd/progress are kept as docs)
 .omc/state/
 .secrets/
+
+# 빌드 산출물(아카이브·IPA)
+.asc/artifacts/
