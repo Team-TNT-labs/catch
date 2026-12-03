@@ -47,8 +47,8 @@ struct MainContainerView: View {
             .scrollTargetBehavior(.paging)
             .defaultScrollAnchor(.center)   // 3탭(camera·jar·calendar) — 첫 진입을 가운데 jar로
             .scrollPosition(id: $page)
-            // jar에선 스와이프 잠금(스티커 드래그 보호). 이동은 세그먼트 탭으로.
-            .scrollDisabled(page == .jar || holder.isGrabbing || capturing)
+            // jar(스티커 드래그 보호)·calendar(세로 내용 우선)에선 스와이프 잠금. 이동은 세그먼트 탭으로.
+            .scrollDisabled(page == .jar || page == .calendar || holder.isGrabbing || capturing)
             .scrollIndicators(.hidden)
             .ignoresSafeArea()
             // 창 크기가 바뀌면(Duo 접힘/펼침·회전) 페이징 스크롤이 엉뚱한 페이지에 멈춘다 — 현재 페이지로 다시 고정.

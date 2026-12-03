@@ -124,20 +124,19 @@ private struct DayCell: View {
 
             // 칸보다 크게 붙는다 — 종이 달력에 스티커를 붙인 것처럼 경계를 넘는다.
             if !catches.isEmpty {
-                // 칸의 짧은 변 기준 — 넓은 화면(Duo 펼침)에서 가로로만 커져 옆 칸을 덮는 걸 막는다.
-                StickerPile(catches: catches, side: min(width, height) * 1.12)
+                // 칸의 짧은 변 기준 — 칸 안에 담기게 두고, 긴 변도 칸을 넘지 않도록 묶는다.
+                StickerPile(catches: catches,
+                            side: min(width, height) * 0.9,
+                            limit: min(width, height))
                     .frame(width: width, height: height)
             }
 
             // 날짜는 스티커 위에 — 가려지면 달력 구실을 못 한다.
             Text("\(Calendar.current.component(.day, from: day))")
                 .font(.system(size: 10, weight: .bold, design: .rounded))
-                .foregroundStyle(isToday ? .black : Theme.ink.opacity(0.75))
+                .foregroundStyle(isToday ? .black : Theme.muted)
                 .frame(width: 17, height: 17)
-                .background {
-                    if isToday { Circle().fill(Theme.lime) }
-                    else { Circle().fill(.black.opacity(0.55)) }
-                }
+                .background { if isToday { Circle().fill(Theme.lime) } }
                 .padding(.leading, 3)
                 .padding(.top, 3)
         }
@@ -146,13 +145,16 @@ private struct DayCell: View {
     }
 }
 
-/// 칸 바탕 — 아주 옅은 구분선만. 스티커가 주인공이다.
+/// 칸 바탕 — 옅은 격자선. 스티커가 주인공이라 선은 가늘게.
 private struct EmptySlot: View {
     var body: some View {
         Rectangle()
-            .fill(Color.white.opacity(0.025))
+            .fill(Color.white.opacity(0.03))
             .overlay(alignment: .bottom) {
-                Rectangle().fill(Color.white.opacity(0.06)).frame(height: 0.5)
+                Rectangle().fill(Color.white.opacity(0.09)).frame(height: 0.5)
+            }
+            .overlay(alignment: .trailing) {
+                Rectangle().fill(Color.white.opacity(0.09)).frame(width: 0.5)
             }
     }
 }
@@ -164,6 +166,8 @@ private struct StickerPile: View {
     let catches: [CloudCatch]
     /// 기준 한 변 — 비율이 달라도 '보이는 넓이'를 이 값의 제곱으로 맞춘다.
     let side: CGFloat
+    /// 한 변의 상한 — 길쭉한 스티커가 칸을 넘지 않게.
+    var limit: CGFloat = .greatestFiniteMagnitude
 
     private var shown: [CloudCatch] { Array(catches.prefix(4)) }
 
@@ -171,10 +175,10 @@ private struct StickerPile: View {
         ZStack {
             // 오래된 것부터 그려야 최신이 맨 위로 온다.
             ForEach(Array(shown.enumerated()).reversed(), id: \.element.id) { i, c in
-                EqualAreaSticker(path: c.bodyPath ?? c.imagePath, side: side * depth(i))
+                EqualAreaSticker(path: c.bodyPath ?? c.imagePath, side: side * depth(i), limit: limit)
                     .rotationEffect(.degrees(angle(i)))
-                    .offset(x: CGFloat(i) * side * 0.07, y: CGFloat(i) * side * 0.05)
-                    .shadow(color: .black.opacity(0.55), radius: side * 0.05, x: 0, y: side * 0.025)
+                    .offset(x: CGFloat(i) * side * 0.04, y: CGFloat(i) * side * 0.03)
+                    .shadow(color: .black.opacity(0.5), radius: side * 0.045, x: 0, y: side * 0.02)
                     .zIndex(Double(shown.count - i))
             }
 
@@ -184,17 +188,17 @@ private struct StickerPile: View {
                     .foregroundStyle(.black)
                     .padding(.horizontal, 5).padding(.vertical, 2)
                     .background(Capsule().fill(Theme.lime))
-                    .offset(x: side * 0.38, y: side * 0.4)
+                    .offset(x: side * 0.42, y: side * 0.44)
             }
         }
     }
 
     /// 아래 장일수록 조금씩 작게 — 깊이감.
-    private func depth(_ i: Int) -> CGFloat { 1 - CGFloat(i) * 0.07 }
+    private func depth(_ i: Int) -> CGFloat { 1 - CGFloat(i) * 0.06 }
 
     /// 더미처럼 보이도록 좌우로 번갈아 기울인다(항상 같은 값이라 다시 그려도 안 흔들린다).
     private func angle(_ i: Int) -> Double {
-        let steps: [Double] = [-5, 7, -12, 14]
+        let steps: [Double] = [-4, 5, -8, 9]
         return steps[i % steps.count]
     }
 }
@@ -204,6 +208,7 @@ private struct StickerPile: View {
 private struct EqualAreaSticker: View {
     let path: String
     let side: CGFloat
+    var limit: CGFloat = .greatestFiniteMagnitude
 
     @State private var image: UIImage?
 
@@ -213,8 +218,9 @@ private struct EqualAreaSticker: View {
                 let s = image.size
                 let k = side / max(1, sqrt(s.width * s.height))
                 // 극단적으로 길쭉한 스티커는 한 변을 제한해 옆 칸까지 덮지 않게.
-                let w = min(s.width * k, side * 1.45)
-                let h = min(s.height * k, side * 1.45)
+                let cap = min(limit, side * 1.45)
+                let w = min(s.width * k, cap)
+                let h = min(s.height * k, cap)
                 Image(uiImage: image).resizable().scaledToFit()
                     .frame(width: w, height: h)
             } else {
