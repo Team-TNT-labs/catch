@@ -233,9 +233,27 @@ struct EvenWidthSticker: View {
         guard s.width > 0, s.height > 0 else { return CGSize(width: width, height: width) }
         var w = width
         var h = width * (s.height / s.width)
-        let cap = min(maxHeight, width * 1.3)
+        // 높이 한도를 주면 그 값까지, 없으면 폭의 1.3배까지.
+        let cap = maxHeight < .greatestFiniteMagnitude ? maxHeight : width * 1.3
         if h > cap { w *= cap / h; h = cap }
         return CGSize(width: w, height: h)
+    }
+}
+
+/// 주어진 칸을 비율 그대로 채우는 스티커(펼침 화면용).
+private struct FittedSticker: View {
+    let path: String
+    @State private var image: UIImage?
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(uiImage: image).resizable().scaledToFit()
+            } else {
+                Color.clear
+            }
+        }
+        .task(id: path) { image = await BorderedSticker.image(path: path) }
     }
 }
 
@@ -258,73 +276,95 @@ struct DaySpreadView: View {
                 .contentShape(Rectangle())
                 .onTapGesture { onClose() }
 
-            // 장수에 맞춰 스티커 크기를 정해 화면을 채운다. 많아서 다 안 들어가면 스크롤.
-            GeometryReader { g in
-                let side = stickerWidth(in: g.size)
-                ScrollView {
-                    VStack(spacing: 16) {
-                        VStack(spacing: 4) {
-                            Text(title)
-                                .font(.system(size: 17, weight: .heavy))
-                                .foregroundStyle(Theme.ink)
-                            if catches.count > 1 {
-                                Text("달력에 보일 스티커를 고르세요")
-                                    .font(.system(size: 12, weight: .semibold))
-                                    .foregroundStyle(Theme.muted)
+            // 남은 높이를 줄마다 똑같이 나눠 갖는다 — 계산 없이 화면을 그대로 채운다.
+            VStack(spacing: 14) {
+                VStack(spacing: 4) {
+                    Text(title)
+                        .font(.system(size: 17, weight: .heavy))
+                        .foregroundStyle(Theme.ink)
+                    if catches.count > 1 {
+                        Text("달력에 보일 스티커를 고르세요")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(Theme.muted)
+                    }
+                }
+                .opacity(spread ? 1 : 0)
+
+                if catches.count <= 12 {
+                    filledRows
+                } else {
+                    ScrollView {
+                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
+                            ForEach(Array(catches.enumerated()), id: \.element.id) { i, c in
+                                cell(c, index: i).frame(height: 104)
                             }
                         }
-                        .opacity(spread ? 1 : 0)
-                        grid(side)
                     }
-                    .frame(minHeight: g.size.height, alignment: .center)
+                    .scrollIndicators(.hidden)
                 }
-                .scrollIndicators(.hidden)
-                .scrollBounceBehavior(.basedOnSize)
             }
-            .padding(.horizontal, 22 + deviceSafeAreaLeading)
-            .padding(.top, deviceSafeAreaTop + 12)
-            // 이 화면은 탭바까지 덮는다 — 탭바 자리를 비워 두면 세로가 괜히 짧아진다.
-            .padding(.bottom, deviceSafeAreaBottom + 16)
+            // ⚠️ 컨테이너 오버레이라 이미 안전영역 안쪽에 놓인다 — 여기서 안전영역을 또 더하면
+            // 위아래가 두 배로 밀려 화면이 세로로 짧아 보인다.
+            .padding(.horizontal, 22)
+            .padding(.top, 10)
+            .padding(.bottom, 14)
         }
         .onAppear { spread = true }
     }
 
-    /// 칸 수와 남은 높이에 맞춰 스티커 폭을 정한다 — 적으면 큼직하게, 많으면 작게.
-    private func stickerWidth(in size: CGSize) -> CGFloat {
-        let cols = CGFloat(columns)
-        let rows = max(1, ceil(Double(catches.count) / Double(columns)))
-        let byWidth = (size.width - 16 * (cols - 1)) / cols
-        let byHeight = (size.height - 60 - 16 * (CGFloat(rows) - 1)) / CGFloat(rows) / 1.3
-        return max(96, min(byWidth, byHeight, 260))
+    private var columns: Int {
+        switch catches.count {
+        case 1: return 1
+        case 2...4: return 2
+        default: return 3
+        }
     }
 
-    private var columns: Int { catches.count <= 2 ? max(1, catches.count) : (catches.count <= 6 ? 2 : 3) }
-
-    private func grid(_ side: CGFloat) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: columns), spacing: 16) {
-            ForEach(Array(catches.enumerated()), id: \.element.id) { i, c in
-                let picked = c.id == coverId
-                EvenWidthSticker(path: c.bodyPath ?? c.imagePath, width: side)
-                    .overlay(alignment: .topTrailing) {
-                        if picked {
-                            Image(systemName: "checkmark")
-                                .font(.system(size: 10, weight: .heavy))
-                                .foregroundStyle(.black)
-                                .frame(width: 20, height: 20)
-                                .background(Circle().fill(Theme.lime))
+    /// 줄마다 남은 높이를 나눠 갖는 격자 — 적으면 큼직하게, 많으면 작게, 언제나 꽉 찬다.
+    private var filledRows: some View {
+        let rows = stride(from: 0, to: catches.count, by: columns).map { start in
+            Array(catches[start..<min(start + columns, catches.count)])
+        }
+        return VStack(spacing: 14) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { r, row in
+                HStack(spacing: 14) {
+                    ForEach(Array(row.enumerated()), id: \.element.id) { c, item in
+                        cell(item, index: r * columns + c)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                    if row.count < columns {
+                        ForEach(0..<(columns - row.count), id: \.self) { _ in
+                            Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
                         }
                     }
-                    .scaleEffect(spread ? 1 : 0.5)
-                    .opacity(spread ? 1 : 0)
-                    .animation(.spring(response: 0.44, dampingFraction: 0.74)
-                        .delay(Double(i) * 0.04), value: spread)
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { onPick(c) }
-                    }
+                }
+                .frame(maxHeight: .infinity)
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// 스티커 한 장 — 주어진 칸을 비율 그대로 채운다. 탭하면 그날 대표가 된다.
+    private func cell(_ c: CloudCatch, index: Int) -> some View {
+        let picked = c.id == coverId
+        return FittedSticker(path: c.bodyPath ?? c.imagePath)
+            .overlay(alignment: .topTrailing) {
+                if picked {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 10, weight: .heavy))
+                        .foregroundStyle(.black)
+                        .frame(width: 20, height: 20)
+                        .background(Circle().fill(Theme.lime))
+                }
+            }
+            .scaleEffect(spread ? 1 : 0.5)
+            .opacity(spread ? 1 : 0)
+            .animation(.spring(response: 0.44, dampingFraction: 0.74)
+                .delay(Double(index) * 0.04), value: spread)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { onPick(c) }
+            }
     }
 
     private var title: String {
