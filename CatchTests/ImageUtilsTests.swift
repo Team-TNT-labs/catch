@@ -60,9 +60,9 @@ final class ImageUtilsTests: XCTestCase {
         XCTAssertEqual(trimmed.size, img.size)
     }
 
-    func testLimeStickerBorderedGrowsImage() {
+    func testWhiteStickerBorderedGrowsImage() {
         let img = solidImage(CGSize(width: 200, height: 200))
-        let result = img.limeStickerBordered()
+        let result = img.whiteStickerBordered()
         // 테두리가 더해지므로 표시 이미지는 working보다 커야 한다.
         XCTAssertGreaterThan(result.bordered.size.width, result.working.size.width)
         XCTAssertGreaterThan(result.bordered.size.height, result.working.size.height)

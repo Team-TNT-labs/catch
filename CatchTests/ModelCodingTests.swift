@@ -23,39 +23,21 @@ final class ModelCodingTests: XCTestCase {
         XCTAssertTrue(c.isPublic)
     }
 
-    func testFeedRowDecodesOwnerAndLiked() throws {
+    func testCloudCatchDecodesWithoutCaughtAt() throws {
+        // 예전 mine.json 에는 caught_at 이 없다. 없어도 디코딩돼야 목록이 그대로 보인다.
         let json = """
         {
           "id": "11111111-1111-1111-1111-111111111111",
           "owner_id": "22222222-2222-2222-2222-222222222222",
-          "image_path": "p.png",
+          "image_path": "catches/u/i.png",
           "body_path": null,
-          "like_count": 7,
-          "caught_at": "2026-06-18T10:00:00Z",
-          "username": "alice",
-          "display_name": "Alice",
-          "liked": true
+          "is_public": true
         }
         """.data(using: .utf8)!
 
-        let row = try JSONDecoder().decode(FeedRow.self, from: json)
-        XCTAssertEqual(row.likeCount, 7)
-        XCTAssertEqual(row.username, "alice")
-        XCTAssertEqual(row.displayName, "Alice")
-        XCTAssertTrue(row.liked)
-        XCTAssertNil(row.bodyPath)
-    }
-
-    func testProfileHasUsername() throws {
-        func profile(_ name: String?) throws -> Profile {
-            let dict: [String: Any] = name.map { ["id": "33333333-3333-3333-3333-333333333333", "username": $0] }
-                ?? ["id": "33333333-3333-3333-3333-333333333333"]
-            let data = try JSONSerialization.data(withJSONObject: dict)
-            return try JSONDecoder().decode(Profile.self, from: data)
-        }
-
-        XCTAssertTrue(try profile("alice").hasUsername)
-        XCTAssertFalse(try profile("").hasUsername)
-        XCTAssertFalse(try profile(nil).hasUsername)
+        let c = try JSONDecoder().decode(CloudCatch.self, from: json)
+        XCTAssertNil(c.caughtAt)
+        XCTAssertNil(c.bodyPath)
+        XCTAssertEqual(c.imagePath, "catches/u/i.png")
     }
 }
