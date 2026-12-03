@@ -240,20 +240,31 @@ struct EvenWidthSticker: View {
     }
 }
 
-/// 주어진 칸을 비율 그대로 채우는 스티커(펼침 화면용).
-private struct FittedSticker: View {
+/// 상자 안에 비율 그대로 들어가되, 뷰 크기는 '줄인 실제 크기'가 된다.
+/// 그래야 체크 같은 표시가 빈 공간이 아니라 스티커에 붙는다.
+private struct BoxedSticker: View {
     let path: String
+    let box: CGSize
+
     @State private var image: UIImage?
 
     var body: some View {
         Group {
             if let image {
+                let s = fitted(image.size)
                 Image(uiImage: image).resizable().scaledToFit()
+                    .frame(width: s.width, height: s.height)
             } else {
-                Color.clear
+                Color.clear.frame(width: box.width * 0.6, height: box.height * 0.6)
             }
         }
         .task(id: path) { image = await BorderedSticker.image(path: path) }
+    }
+
+    private func fitted(_ s: CGSize) -> CGSize {
+        guard s.width > 0, s.height > 0 else { return box }
+        let k = min(box.width / s.width, box.height / s.height)
+        return CGSize(width: s.width * k, height: s.height * k)
     }
 }
 
@@ -276,35 +287,32 @@ struct DaySpreadView: View {
                 .contentShape(Rectangle())
                 .onTapGesture { onClose() }
 
-            // 남은 높이를 줄마다 똑같이 나눠 갖는다 — 계산 없이 화면을 그대로 채운다.
-            VStack(spacing: 14) {
-                VStack(spacing: 4) {
-                    Text(title)
-                        .font(.system(size: 17, weight: .heavy))
-                        .foregroundStyle(Theme.ink)
-                    if catches.count > 1 {
-                        Text("달력에 보일 스티커를 고르세요")
-                            .font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(Theme.muted)
-                    }
-                }
-                .opacity(spread ? 1 : 0)
-
-                if catches.count <= 12 {
-                    filledRows
-                } else {
-                    ScrollView {
-                        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 4), spacing: 12) {
-                            ForEach(Array(catches.enumerated()), id: \.element.id) { i, c in
-                                cell(c, index: i).frame(height: 104)
-                            }
+            // 모든 스티커를 '같은 크기 상자'에 맞춰 넣는다 — 세로로 긴 스티커가 화면을
+            // 독차지하지 않고, 줄 높이가 고르게 유지된다.
+            GeometryReader { g in
+                let box = cellBox(in: g.size)
+                VStack(spacing: 14) {
+                    VStack(spacing: 4) {
+                        Text(title)
+                            .font(.system(size: 17, weight: .heavy))
+                            .foregroundStyle(Theme.ink)
+                        if catches.count > 1 {
+                            Text("달력에 보일 스티커를 고르세요")
+                                .font(.system(size: 12, weight: .semibold))
+                                .foregroundStyle(Theme.muted)
                         }
                     }
-                    .scrollIndicators(.hidden)
+                    .opacity(spread ? 1 : 0)
+
+                    if catches.count <= maxWithoutScroll {
+                        rows(box)
+                    } else {
+                        ScrollView { rows(box) }
+                            .scrollIndicators(.hidden)
+                    }
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
             }
-            // ⚠️ 컨테이너 오버레이라 이미 안전영역 안쪽에 놓인다 — 여기서 안전영역을 또 더하면
-            // 위아래가 두 배로 밀려 화면이 세로로 짧아 보인다.
             .padding(.horizontal, 22)
             .padding(.top, 10)
             .padding(.bottom, 14)
@@ -315,48 +323,58 @@ struct DaySpreadView: View {
     private var columns: Int {
         switch catches.count {
         case 1: return 1
-        case 2...4: return 2
+        case 2...6: return 2
         default: return 3
         }
     }
 
-    /// 줄마다 남은 높이를 나눠 갖는 격자 — 적으면 큼직하게, 많으면 작게, 언제나 꽉 찬다.
-    private var filledRows: some View {
-        let rows = stride(from: 0, to: catches.count, by: columns).map { start in
+    /// 스크롤 없이 한 화면에 담는 최대 장수.
+    private var maxWithoutScroll: Int { columns * 3 }
+
+    /// 스티커 한 장이 들어갈 상자 — 가로는 칸 폭, 세로는 그 1.15배를 넘지 않는다.
+    private func cellBox(in size: CGSize) -> CGSize {
+        let cols = CGFloat(columns)
+        let gap: CGFloat = 14
+        let rows = CGFloat(min(3, max(1, Int(ceil(Double(catches.count) / Double(columns))))))
+        let w = (size.width - gap * (cols - 1)) / cols
+        let h = (size.height - 54 - gap * (rows - 1)) / rows
+        return CGSize(width: w, height: min(h, w * 1.4))
+    }
+
+    private func rows(_ box: CGSize) -> some View {
+        let chunks = stride(from: 0, to: catches.count, by: columns).map { start in
             Array(catches[start..<min(start + columns, catches.count)])
         }
         return VStack(spacing: 14) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { r, row in
+            ForEach(Array(chunks.enumerated()), id: \.offset) { r, row in
                 HStack(spacing: 14) {
                     ForEach(Array(row.enumerated()), id: \.element.id) { c, item in
-                        cell(item, index: r * columns + c)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        cell(item, index: r * columns + c, box: box)
                     }
                     if row.count < columns {
                         ForEach(0..<(columns - row.count), id: \.self) { _ in
-                            Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
+                            Color.clear.frame(width: box.width, height: box.height)
                         }
                     }
                 }
-                .frame(maxHeight: .infinity)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    /// 스티커 한 장 — 주어진 칸을 비율 그대로 채운다. 탭하면 그날 대표가 된다.
-    private func cell(_ c: CloudCatch, index: Int) -> some View {
+    /// 스티커 한 장 — 상자에 맞춰 줄인 실제 크기로 그린다(체크도 스티커에 붙는다).
+    private func cell(_ c: CloudCatch, index: Int, box: CGSize) -> some View {
         let picked = c.id == coverId
-        return FittedSticker(path: c.bodyPath ?? c.imagePath)
+        return BoxedSticker(path: c.bodyPath ?? c.imagePath, box: box)
             .overlay(alignment: .topTrailing) {
                 if picked {
                     Image(systemName: "checkmark")
-                        .font(.system(size: 10, weight: .heavy))
+                        .font(.system(size: 11, weight: .heavy))
                         .foregroundStyle(.black)
-                        .frame(width: 20, height: 20)
+                        .frame(width: 22, height: 22)
                         .background(Circle().fill(Theme.lime))
                 }
             }
+            .frame(width: box.width, height: box.height)
             .scaleEffect(spread ? 1 : 0.5)
             .opacity(spread ? 1 : 0)
             .animation(.spring(response: 0.44, dampingFraction: 0.74)
