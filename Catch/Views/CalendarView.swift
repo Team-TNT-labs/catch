@@ -287,31 +287,30 @@ struct DaySpreadView: View {
                 .contentShape(Rectangle())
                 .onTapGesture { onClose() }
 
-            // 모든 스티커를 '같은 크기 상자'에 맞춰 넣는다 — 세로로 긴 스티커가 화면을
-            // 독차지하지 않고, 줄 높이가 고르게 유지된다.
+            // 스티커는 장수와 상관없이 늘 같은 크기 상자에 들어간다.
+            // 한 줄에 몇 개가 들어가는지만 화면 폭에 따라 달라진다.
             GeometryReader { g in
-                let box = cellBox(in: g.size)
-                VStack(spacing: 14) {
-                    VStack(spacing: 4) {
-                        Text(title)
-                            .font(.system(size: 17, weight: .heavy))
-                            .foregroundStyle(Theme.ink)
-                        if catches.count > 1 {
-                            Text("달력에 보일 스티커를 고르세요")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(Theme.muted)
+                let cols = columns(for: g.size.width)
+                ScrollView {
+                    VStack(spacing: 14) {
+                        VStack(spacing: 4) {
+                            Text(title)
+                                .font(.system(size: 17, weight: .heavy))
+                                .foregroundStyle(Theme.ink)
+                            if catches.count > 1 {
+                                Text("달력에 보일 스티커를 고르세요")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(Theme.muted)
+                            }
                         }
+                        .opacity(spread ? 1 : 0)
+                        rows(cols)
                     }
-                    .opacity(spread ? 1 : 0)
-
-                    if catches.count <= maxWithoutScroll {
-                        rows(box)
-                    } else {
-                        ScrollView { rows(box) }
-                            .scrollIndicators(.hidden)
-                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: g.size.height, alignment: .center)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.basedOnSize)
             }
             .padding(.horizontal, 22)
             .padding(.top, 10)
@@ -320,41 +319,25 @@ struct DaySpreadView: View {
         .onAppear { spread = true }
     }
 
-    private var columns: Int {
-        switch catches.count {
-        case 1: return 1
-        case 2...6: return 2
-        default: return 3
-        }
+    /// 스티커 한 장이 들어갈 상자 — 어떤 날이든 같은 크기.
+    private static let box = CGSize(width: 162, height: 186)
+    private static let gap: CGFloat = 14
+
+    /// 화면 폭에 몇 개가 들어가는지.
+    private func columns(for width: CGFloat) -> Int {
+        let fit = Int((width + Self.gap) / (Self.box.width + Self.gap))
+        return max(1, min(catches.count, fit))
     }
 
-    /// 스크롤 없이 한 화면에 담는 최대 장수.
-    private var maxWithoutScroll: Int { columns * 3 }
-
-    /// 스티커 한 장이 들어갈 상자 — 가로는 칸 폭, 세로는 그 1.15배를 넘지 않는다.
-    private func cellBox(in size: CGSize) -> CGSize {
-        let cols = CGFloat(columns)
-        let gap: CGFloat = 14
-        let rows = CGFloat(min(3, max(1, Int(ceil(Double(catches.count) / Double(columns))))))
-        let w = (size.width - gap * (cols - 1)) / cols
-        let h = (size.height - 54 - gap * (rows - 1)) / rows
-        return CGSize(width: w, height: min(h, w * 1.4))
-    }
-
-    private func rows(_ box: CGSize) -> some View {
-        let chunks = stride(from: 0, to: catches.count, by: columns).map { start in
-            Array(catches[start..<min(start + columns, catches.count)])
+    private func rows(_ cols: Int) -> some View {
+        let chunks = stride(from: 0, to: catches.count, by: cols).map { start in
+            Array(catches[start..<min(start + cols, catches.count)])
         }
-        return VStack(spacing: 14) {
+        return VStack(spacing: Self.gap) {
             ForEach(Array(chunks.enumerated()), id: \.offset) { r, row in
-                HStack(spacing: 14) {
+                HStack(spacing: Self.gap) {
                     ForEach(Array(row.enumerated()), id: \.element.id) { c, item in
-                        cell(item, index: r * columns + c, box: box)
-                    }
-                    if row.count < columns {
-                        ForEach(0..<(columns - row.count), id: \.self) { _ in
-                            Color.clear.frame(width: box.width, height: box.height)
-                        }
+                        cell(item, index: r * cols + c)
                     }
                 }
             }
@@ -362,9 +345,9 @@ struct DaySpreadView: View {
     }
 
     /// 스티커 한 장 — 상자에 맞춰 줄인 실제 크기로 그린다(체크도 스티커에 붙는다).
-    private func cell(_ c: CloudCatch, index: Int, box: CGSize) -> some View {
+    private func cell(_ c: CloudCatch, index: Int) -> some View {
         let picked = c.id == coverId
-        return BoxedSticker(path: c.bodyPath ?? c.imagePath, box: box)
+        return BoxedSticker(path: c.bodyPath ?? c.imagePath, box: Self.box)
             .overlay(alignment: .topTrailing) {
                 if picked {
                     Image(systemName: "checkmark")
@@ -374,7 +357,7 @@ struct DaySpreadView: View {
                         .background(Circle().fill(Theme.lime))
                 }
             }
-            .frame(width: box.width, height: box.height)
+            .frame(width: Self.box.width, height: Self.box.height)
             .scaleEffect(spread ? 1 : 0.5)
             .opacity(spread ? 1 : 0)
             .animation(.spring(response: 0.44, dampingFraction: 0.74)
