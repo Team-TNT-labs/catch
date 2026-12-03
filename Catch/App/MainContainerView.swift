@@ -94,9 +94,12 @@ struct MainContainerView: View {
         // 스티커 상세 — 시트 대신 컨테이너 오버레이(하단 바까지 덮음). 스프링으로 팝업.
         .overlay {
             if let day = daySpread.day {
-                DaySpreadView(day: day, catches: daySpread.catches) {
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) { daySpread.close() }
-                }
+                DaySpreadView(day: day, catches: daySpread.catches,
+                              coverId: daySpread.coverId,
+                              onPick: { daySpread.pick($0) },
+                              onClose: {
+                                  withAnimation(.spring(response: 0.32, dampingFraction: 0.86)) { daySpread.close() }
+                              })
                 .transition(.opacity)
             }
         }

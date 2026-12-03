@@ -182,6 +182,31 @@ final class CatchRepository {
         return nil
     }
 
+    // MARK: - 달력 대표 스티커(날짜마다 한 장)
+    private static let coverKey = "calendar_covers"
+
+    private func dayKey(_ day: Date) -> String {
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: day)
+        return "\(c.year ?? 0)-\(c.month ?? 0)-\(c.day ?? 0)"
+    }
+
+    private var covers: [String: String] {
+        get { UserDefaults.standard.dictionary(forKey: Self.coverKey) as? [String: String] ?? [:] }
+        set { UserDefaults.standard.set(newValue, forKey: Self.coverKey) }
+    }
+
+    /// 그날 달력에 보여 줄 스티커 id. 고른 적 없으면 nil(가장 최신을 쓴다).
+    func coverId(on day: Date) -> UUID? {
+        guard let s = covers[dayKey(day)] else { return nil }
+        return UUID(uuidString: s)
+    }
+
+    func setCover(_ id: UUID, on day: Date) {
+        var c = covers
+        c[dayKey(day)] = id.uuidString
+        covers = c
+    }
+
     // MARK: - 복구 불가 항목 정리
     /// 목록에는 있는데 기기에서 사진을 찾을 수 없는 항목. 받아올 서버가 없어 되살릴 수 없다.
     func missingImageCount() -> Int {

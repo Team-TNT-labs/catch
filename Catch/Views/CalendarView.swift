@@ -7,15 +7,26 @@ import SwiftUI
 final class DaySpreadSelection: ObservableObject {
     @Published var day: Date?
     @Published var catches: [CloudCatch] = []
+    /// 그날 달력에 보일 대표 스티커.
+    @Published var coverId: UUID?
 
     func open(_ day: Date, _ catches: [CloudCatch]) {
         self.day = day
         self.catches = catches
+        coverId = CatchRepository.shared.coverId(on: day) ?? catches.first?.id
+    }
+
+    /// 펼친 화면에서 고른 스티커를 그날 대표로 삼는다.
+    func pick(_ c: CloudCatch) {
+        guard let day else { return }
+        CatchRepository.shared.setCover(c.id, on: day)
+        coverId = c.id
     }
 
     func close() {
         day = nil
         catches = []
+        coverId = nil
     }
 }
 
@@ -43,6 +54,8 @@ struct CalendarView: View {
             .padding(.bottom, deviceBottomBarInset + SetlogBottomBar.pillHeight + 10)
         }
         .task { await model.load() }
+        // 펼친 화면을 닫으면 그동안 바꾼 대표를 반영한다.
+        .onChange(of: selection.day) { _, day in if day == nil { model.reloadCovers() } }
     }
 
     // MARK: - 머리말(월 이동)
@@ -99,7 +112,8 @@ struct CalendarView: View {
                             let i = r * cols + c
                             if i < model.slots.count, let day = model.slots[i].day {
                                 DayCell(day: day,
-                                        catches: model.catches(on: day),
+                                        cover: model.cover(on: day),
+                                        total: model.catches(on: day).count,
                                         isToday: cal.isDateInToday(day),
                                         width: cell, height: rowH)
                                     .onTapGesture {
@@ -126,7 +140,10 @@ struct CalendarView: View {
 
 private struct DayCell: View {
     let day: Date
-    let catches: [CloudCatch]
+    /// 그날 달력에 보여 줄 한 장.
+    let cover: CloudCatch?
+    /// 그날 전체 장수(배지용).
+    let total: Int
     let isToday: Bool
     let width: CGFloat
     let height: CGFloat
@@ -135,18 +152,19 @@ private struct DayCell: View {
         ZStack(alignment: .topLeading) {
             EmptySlot()
 
-            // 칸보다 크게 붙는다 — 종이 달력에 스티커를 붙인 것처럼 경계를 넘는다.
-            if !catches.isEmpty {
-                // 칸의 짧은 변 기준 — 칸 안에 담기게 두고, 긴 변도 칸을 넘지 않도록 묶는다.
-                StickerPile(catches: catches,
-                            side: min(width, height) * 0.9,
-                            limit: min(width, height))
+            // 그날 대표 한 장. 칸 안에 담기게 두고, 긴 변도 칸을 넘지 않도록 묶는다.
+            if let cover {
+                EvenWidthSticker(path: cover.bodyPath ?? cover.imagePath,
+                                 width: min(width, height) * 0.9,
+                                 maxHeight: min(width, height))
+                    .rotationEffect(.degrees(-4))
+                    .shadow(color: .black.opacity(0.5), radius: 2.5, y: 1.5)
                     .frame(width: width, height: height)
             }
 
-            // 남은 장수는 칸 모서리에 — 더미에 붙이면 칸 밖으로 잘린다.
-            if catches.count > 3 {
-                Text("+\(catches.count - 3)")
+            // 나머지 장수는 칸 모서리에.
+            if total > 1 {
+                Text("+\(total - 1)")
                     .font(.system(size: 9, weight: .heavy))
                     .foregroundStyle(.black)
                     .padding(.horizontal, 4).padding(.vertical, 1)
@@ -181,44 +199,6 @@ private struct EmptySlot: View {
             .overlay(alignment: .trailing) {
                 Rectangle().fill(Color.white.opacity(0.09)).frame(width: 0.5)
             }
-    }
-}
-
-// MARK: - 겹쳐 쌓인 더미
-
-/// 한 자리에 겹쳐 쌓인 스티커. 최신이 맨 위, 아래로 갈수록 살짝 돌아가며 작아진다.
-private struct StickerPile: View {
-    let catches: [CloudCatch]
-    /// 스티커 폭 — 어느 스티커든 이 폭으로 맞춘다.
-    let side: CGFloat
-    /// 높이 상한 — 길쭉한 스티커가 칸을 넘지 않게.
-    var limit: CGFloat = .greatestFiniteMagnitude
-
-    private var shown: [CloudCatch] { Array(catches.prefix(3)) }
-
-    var body: some View {
-        ZStack {
-            // 오래된 것부터 그려야 최신이 맨 위로 온다.
-            ForEach(Array(shown.enumerated()).reversed(), id: \.element.id) { i, c in
-                EvenWidthSticker(path: c.bodyPath ?? c.imagePath,
-                                 width: side * depth(i), maxHeight: limit)
-                    .rotationEffect(.degrees(angle(i)))
-                    .offset(x: CGFloat(i) * side * 0.05, y: CGFloat(i) * side * 0.035)
-                    .shadow(color: .black.opacity(0.5), radius: side * 0.045, x: 0, y: side * 0.02)
-                    .zIndex(Double(shown.count - i))
-            }
-
-        }
-    }
-
-    /// 아래 장일수록 아주 조금씩만 작게 — 폭은 거의 같아야 한다.
-    private func depth(_ i: Int) -> CGFloat { 1 - CGFloat(i) * 0.04 }
-
-    /// 맨 위는 거의 반듯하게, 아래로 갈수록 좌우로 더 기울여 부채처럼 퍼뜨린다.
-    /// 고정값이라 다시 그려도 흔들리지 않는다.
-    private func angle(_ i: Int) -> Double {
-        let steps: [Double] = [-3, 7, -11]
-        return steps[i % steps.count]
     }
 }
 
@@ -261,6 +241,10 @@ struct EvenWidthSticker: View {
 struct DaySpreadView: View {
     let day: Date
     let catches: [CloudCatch]
+    /// 지금 대표로 표시 중인 스티커.
+    let coverId: UUID?
+    /// 탭하면 그 스티커를 그날 대표로 삼는다.
+    var onPick: (CloudCatch) -> Void
     var onClose: () -> Void
 
     @State private var spread = false
@@ -271,19 +255,27 @@ struct DaySpreadView: View {
                 .contentShape(Rectangle())
                 .onTapGesture { onClose() }
 
-            VStack(spacing: 18) {
-                Text(title)
-                    .font(.system(size: 17, weight: .heavy))
-                    .foregroundStyle(Theme.ink)
-                    .opacity(spread ? 1 : 0)
-
-                if catches.count <= 6 {
-                    grid
-                } else {
-                    ScrollView { grid }
-                        .scrollIndicators(.hidden)
-                        .scrollBounceBehavior(.basedOnSize)
+            // 적으면 가운데, 많으면 스크롤 — 장수에 상관없이 잘리지 않게 한 틀로 처리한다.
+            GeometryReader { g in
+                ScrollView {
+                    VStack(spacing: 18) {
+                        VStack(spacing: 4) {
+                            Text(title)
+                                .font(.system(size: 17, weight: .heavy))
+                                .foregroundStyle(Theme.ink)
+                            if catches.count > 1 {
+                                Text("달력에 보일 스티커를 고르세요")
+                                    .font(.system(size: 12, weight: .semibold))
+                                    .foregroundStyle(Theme.muted)
+                            }
+                        }
+                        .opacity(spread ? 1 : 0)
+                        grid
+                    }
+                    .frame(minHeight: g.size.height, alignment: .center)
                 }
+                .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.basedOnSize)
             }
             .padding(.horizontal, 22 + deviceSafeAreaLeading)
             .padding(.top, deviceSafeAreaTop + 12)
@@ -297,11 +289,32 @@ struct DaySpreadView: View {
     private var grid: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 16), count: columns), spacing: 16) {
             ForEach(Array(catches.enumerated()), id: \.element.id) { i, c in
+                let picked = c.id == coverId
                 EvenWidthSticker(path: c.bodyPath ?? c.imagePath, width: columns == 1 ? 200 : 120)
+                    .padding(6)
+                    .background {
+                        if picked {
+                            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                                .strokeBorder(Theme.lime, lineWidth: 2.5)
+                        }
+                    }
+                    .overlay(alignment: .topTrailing) {
+                        if picked {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 10, weight: .heavy))
+                                .foregroundStyle(.black)
+                                .frame(width: 20, height: 20)
+                                .background(Circle().fill(Theme.lime))
+                        }
+                    }
                     .scaleEffect(spread ? 1 : 0.5)
                     .opacity(spread ? 1 : 0)
                     .animation(.spring(response: 0.44, dampingFraction: 0.74)
                         .delay(Double(i) * 0.04), value: spread)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { onPick(c) }
+                    }
             }
         }
         .frame(maxWidth: .infinity)
@@ -321,6 +334,8 @@ struct DaySpreadView: View {
 private final class CalendarModel: ObservableObject {
     @Published private(set) var byDay: [Date: [CloudCatch]] = [:]
     @Published private(set) var month: Date = Date()
+    /// 날짜별 대표 스티커 id — 고른 적 없으면 비어 있고 가장 최신을 쓴다.
+    @Published private(set) var coverIds: [Date: UUID] = [:]
 
     private let cal = Calendar.current
     private let repo = CatchRepository.shared
@@ -339,9 +354,27 @@ private final class CalendarModel: ObservableObject {
             map[k] = v.sorted { (repo.caughtDate(for: $0) ?? .distantPast) > (repo.caughtDate(for: $1) ?? .distantPast) }
         }
         byDay = map
+        reloadCovers()
     }
 
     func catches(on day: Date) -> [CloudCatch] { byDay[cal.startOfDay(for: day)] ?? [] }
+
+    /// 그날 달력에 보여 줄 한 장 — 고른 대표, 없으면 가장 최신.
+    func cover(on day: Date) -> CloudCatch? {
+        let items = catches(on: day)
+        if let id = coverIds[cal.startOfDay(for: day)], let picked = items.first(where: { $0.id == id }) {
+            return picked
+        }
+        return items.first
+    }
+
+    func reloadCovers() {
+        var map: [Date: UUID] = [:]
+        for day in byDay.keys {
+            if let id = repo.coverId(on: day) { map[day] = id }
+        }
+        coverIds = map
+    }
 
     func step(_ delta: Int) {
         guard let m = cal.date(byAdding: .month, value: delta, to: month) else { return }
