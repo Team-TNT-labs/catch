@@ -316,6 +316,12 @@ struct DaySpreadView: View {
             .padding(.top, 10)
             .padding(.bottom, 14)
         }
+        .overlay(alignment: .topTrailing) {
+            RoundBarButton(icon: "xmark") { onClose() }
+                .padding(.trailing, 14)
+                .padding(.top, 4)
+                .opacity(spread ? 1 : 0)
+        }
         .onAppear { spread = true }
     }
 
