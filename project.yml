@@ -32,6 +32,8 @@ targets:
         # 재생성할 때마다 버전이 되돌아간다. 실제 값은 아래 MARKETING_VERSION/CURRENT_PROJECT_VERSION 한 곳에서만 고친다.
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        # 표준 암호화만 써서 신고 대상이 아니다. 여기 없으면 재생성할 때 Info.plist에서 사라진다.
+        ITSAppUsesNonExemptEncryption: false
         CFBundleDevelopmentRegion: ko
         CFBundleLocalizations: [ko, en, ja, zh-Hans, es, fr, de]
         UILaunchScreen: {}
@@ -41,7 +43,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tntlabs.catch
-        MARKETING_VERSION: "1.2.1"   # 사용자에게 보이는 버전(= Android versionName)
+        MARKETING_VERSION: "1.3"   # 사용자에게 보이는 버전(= Android versionName)
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"   # iPhone 전용
         CODE_SIGN_ENTITLEMENTS: Catch/Catch.entitlements
