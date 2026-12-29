@@ -43,14 +43,29 @@ final class ProStore: ObservableObject {
     func purchase(_ product: Product) async -> Bool {
         purchasing = true
         defer { purchasing = false }
+        Analytics.purchase("purchase_started", ["product": product.id])
         do {
             let result = try await product.purchase()
-            if case .success(let verification) = result, case .verified(let t) = verification {
+            switch result {
+            case .success(.verified(let t)):
                 await t.finish()
                 await refreshEntitlement()
+                Analytics.purchase("purchase_completed", [
+                    "product": product.id,
+                    "price": NSDecimalNumber(decimal: product.price).doubleValue,
+                    "currency": product.priceFormatStyle.currencyCode,
+                ])
+            case .success(.unverified): purchaseFailed(product, "unverified")
+            case .userCancelled: purchaseFailed(product, "cancelled")
+            case .pending: purchaseFailed(product, "pending")
+            @unknown default: purchaseFailed(product, "unknown")
             }
-        } catch { }
+        } catch { purchaseFailed(product, "error") }
         return isPro
+    }
+
+    private func purchaseFailed(_ product: Product, _ reason: String) {
+        Analytics.purchase("purchase_failed", ["product": product.id, "reason": reason])
     }
 
     func restore() async {
@@ -70,6 +85,7 @@ final class ProStore: ObservableObject {
             }
         }
         isPro = pro
+        Analytics.setPro(pro)
     }
 
     // MARK: 개발자 테스트 토글(상품 등록 전 잠금 해제용 — 개발자소개 사진 5회 탭)

@@ -151,6 +151,7 @@ final class SceneHolder: ObservableObject {
         await FolderRepository.shared.update(f0.id, name: name, shape: shape, color: color, labelColor: labelColor)
         var f = f0; f.shape = shape; f.color = color; f.labelColor = labelColor
         folders.append(f)
+        Analytics.capture("folder_created", ["folder_count": folders.count])
         if currentFolder == nil {
             scene.addFolder(id: f.id, name: name, shape: shape, color: color, labelColor: labelColor)
         }
@@ -462,7 +463,7 @@ struct HomeView: View {
                         Button {
                             if pro.isPro || holder.folders.count < ProStore.freeFolderLimit {
                                 holder.beginCreateFolder()
-                            } else { showPaywall = true }
+                            } else { Analytics.paywallShown("folder_limit"); showPaywall = true }
                         } label: {
                             Image(systemName: "plus")
                                 .font(.system(size: 18, weight: .semibold)).foregroundStyle(.white)

@@ -48,7 +48,7 @@ struct SettingsView: View {
                             Button("구독 관리") { Task { await openManageSubscriptions() } }
                                 .foregroundStyle(Theme.lime)
                         } else {
-                            Button { showPaywall = true } label: {
+                            Button { Analytics.paywallShown("settings_upgrade"); showPaywall = true } label: {
                                 HStack(spacing: 12) {
                                     Image(systemName: "sparkles").font(.title2).foregroundStyle(Theme.lime)
                                     VStack(alignment: .leading, spacing: 2) {
@@ -88,7 +88,7 @@ struct SettingsView: View {
                             } label: { Label("배경 꾸미기", systemImage: "paintbrush").foregroundStyle(Theme.ink) }
                                 .listRowBackground(Theme.surface.opacity(0.5))
                         } else {
-                            Button { showPaywall = true } label: {
+                            Button { Analytics.paywallShown("background"); showPaywall = true } label: {
                                 HStack {
                                     Label("배경 꾸미기", systemImage: "paintbrush").foregroundStyle(Theme.muted)
                                     Spacer()
@@ -298,7 +298,7 @@ struct JarBackgroundView: View {
             Image(systemName: "crown.fill").font(.system(size: 44)).foregroundStyle(Theme.lime)
             Text("배경 꾸미기는 Catch Pro 기능이에요").font(.headline).foregroundStyle(Theme.ink)
                 .multilineTextAlignment(.center)
-            Button { showPaywall = true } label: {
+            Button { Analytics.paywallShown("background"); showPaywall = true } label: {
                 Text("Catch Pro 시작하기").font(.headline).foregroundStyle(.black)
                     .padding(.horizontal, 22).frame(height: 50).background(Theme.lime, in: Capsule())
             }

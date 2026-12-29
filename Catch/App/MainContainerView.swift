@@ -35,7 +35,10 @@ struct MainContainerView: View {
                 HStack(spacing: 0) {
                     pageView(.camera) {
                         CameraFlowView(camera: camera, flow: flow, onClose: { goTo(.jar) },
-                                       onPickPhoto: { if pro.isPro { showPhotoPicker = true } else { showPaywall = true } })
+                                       onPickPhoto: {
+                                           if pro.isPro { showPhotoPicker = true }
+                                           else { Analytics.paywallShown("photo_import"); showPaywall = true }
+                                       })
                     }
                     pageView(.jar) {
                         HomeView(holder: holder)
@@ -152,7 +155,10 @@ struct MainContainerView: View {
         }
         .task { await camera.prepare() }
         .onChange(of: page, initial: true) { _, p in
-            if let p { lastPage = p }
+            if let p {
+                if p != lastPage { Analytics.capture("tab_viewed", ["tab": p.rawValue]) }
+                lastPage = p
+            }
             // repinPage()가 스크롤 재고정을 위해 한 프레임 nil을 쓴다 — 그때 세션을 끊으면
             // 접거나 돌릴 때마다 카메라가 검게 깜빡이고 다시 준비된다.
             guard let p else { return }

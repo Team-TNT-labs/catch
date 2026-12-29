@@ -11,6 +11,7 @@ final class CameraFlowModel: ObservableObject {
     @Published var flash = false
 
     private var saving = false
+    private var source = "camera"   // 통계용: 지금 스티커가 촬영인지 사진첩인지
     private let remover = BackgroundRemovalService()
     private let repo = CatchRepository.shared
 
@@ -23,6 +24,7 @@ final class CameraFlowModel: ObservableObject {
 
     /// 셔터: 촬영 → 즉시 스캔 화면 전환 → 백그라운드 누끼.
     func capture(using camera: CameraController) {
+        source = "camera"
         withAnimation(.easeIn(duration: 0.05)) { flash = true }
         withAnimation(.easeOut(duration: 0.35).delay(0.05)) { flash = false }
         Task {
@@ -33,6 +35,7 @@ final class CameraFlowModel: ObservableObject {
                 cutout = try await remover.removeBackground(from: photo)
             } catch BackgroundRemovalError.noSubject {
                 reset(); errorMessage = String(localized: "피사체를 찾지 못했어요. 다시 찍어볼까요?")
+                Analytics.capture("cutout_failed", ["source": source])
             } catch {
                 reset(); errorMessage = String(localized: "촬영 실패: \(error.localizedDescription)")
             }
@@ -41,6 +44,7 @@ final class CameraFlowModel: ObservableObject {
 
     /// 사진첩에서 고른 사진으로 스티커 만들기 — 촬영과 동일한 누끼 플로우.
     func capturePicked(_ image: UIImage) {
+        source = "album"
         Task {
             do {
                 let photo = image.orientationNormalized()
@@ -48,6 +52,7 @@ final class CameraFlowModel: ObservableObject {
                 cutout = try await remover.removeBackground(from: photo)
             } catch BackgroundRemovalError.noSubject {
                 reset(); errorMessage = String(localized: "피사체를 찾지 못했어요. 다른 사진을 골라볼까요?")
+                Analytics.capture("cutout_failed", ["source": source])
             } catch {
                 reset(); errorMessage = String(localized: "처리 실패: \(error.localizedDescription)")
             }
@@ -68,6 +73,7 @@ final class CameraFlowModel: ObservableObject {
             let cloud = try? await repo.capture(image: image)
             saving = false
             if let cloud {
+                Analytics.capture("sticker_caught", ["source": source, "sticker_count": repo.localCatches().count])
                 reset()
                 onCatch(cloud)
             } else {
