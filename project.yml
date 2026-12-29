@@ -49,7 +49,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.tntlabs.catch
-        MARKETING_VERSION: "1.3"   # 사용자에게 보이는 버전(= Android versionName)
+        MARKETING_VERSION: "1.3.1"   # 사용자에게 보이는 버전(= Android versionName)
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1"   # iPhone 전용
         CODE_SIGN_ENTITLEMENTS: Catch/Catch.entitlements
