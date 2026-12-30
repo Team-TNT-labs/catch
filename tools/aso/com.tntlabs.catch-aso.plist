@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.tntlabs.catch-aso</string>
+  <key>UserName</key><string>tntagent</string>
+  <key>ProgramArguments</key>
+  <array><string>/bin/bash</string><string>/Users/tntagent/catch-aso/app/tools/aso/run.sh</string></array>
+  <key>EnvironmentVariables</key><dict><key>HOME</key><string>/Users/tntagent</string></dict>
+  <key>StartCalendarInterval</key><dict><key>Hour</key><integer>6</integer><key>Minute</key><integer>30</integer></dict>
+  <key>StandardErrorPath</key><string>/Users/tntagent/catch-aso/logs/launchd.err</string>
+</dict>
+</plist>

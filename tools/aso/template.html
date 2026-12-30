@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catch ASO 현황</title>
+<style>
+  :root {
+    --bg: #f7f7f5; --card: #fff; --ink: #1c1c1a; --mute: #6b6b66; --line: #e4e3df;
+    --good: #1a7f4b; --bad: #c2412d; --warn: #a86b00; --accent: #2f5bd3; --chip: #efeee9;
+  }
+  :root[data-theme="dark"] { --bg: #151514; --card: #1f1f1d; --ink: #ecebe7; --mute: #9a9993; --line: #33322f;
+      --good: #4cc38a; --bad: #f0806c; --warn: #e0b04a; --accent: #7d9cf0; --chip: #2a2a27; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) { --bg: #151514; --card: #1f1f1d; --ink: #ecebe7; --mute: #9a9993; --line: #33322f;
+      --good: #4cc38a; --bad: #f0806c; --warn: #e0b04a; --accent: #7d9cf0; --chip: #2a2a27; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  .sub { color: var(--mute); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .kpi b { display: block; font-size: 24px; font-variant-numeric: tabular-nums; }
+  .kpi span { color: var(--mute); font-size: 12px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .tabs button, select { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    border-radius: 999px; padding: 5px 12px; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--mute); font-weight: 500; font-size: 12px; cursor: pointer; user-select: none; white-space: nowrap; }
+  td.num { text-align: right; white-space: nowrap; }
+  tr.row:hover { background: var(--chip); }
+  tr.row.sel { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .up { color: var(--good); } .down { color: var(--bad); } .mute { color: var(--mute); }
+  .chip { display: inline-block; background: var(--chip); border-radius: 6px; padding: 1px 7px; margin: 2px 4px 2px 0; font-size: 12px; }
+  .chip.warn { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+  .chip.new { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
+  .chip.gone { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); text-decoration: line-through; }
+  .top { color: var(--mute); font-size: 12px; }
+  .bar { height: 6px; background: var(--chip); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
+  .meta { display: grid; grid-template-columns: 110px 1fr 70px; gap: 6px 12px; align-items: start; }
+  .meta .lbl { color: var(--mute); }
+  .note { color: var(--mute); font-size: 12px; margin-top: 10px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
+  svg text { fill: var(--mute); font-size: 11px; }
+  .warnbox { border-left: 3px solid var(--warn); padding: 6px 10px; margin: 6px 0; background: color-mix(in srgb, var(--warn) 8%, transparent); border-radius: 0 6px 6px 0; }
+  .log li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Catch ASO 현황</h1>
+  <p class="sub" id="sub"></p>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="tabs" id="tabs" role="toolbar" aria-label="나라"></div>
+
+  <div class="card">
+    <h2 id="rankTitle">키워드 순위</h2>
+    <table>
+      <thead><tr>
+        <th data-k="term">키워드</th><th data-k="rank" class="num">순위</th><th data-k="delta" class="num">이전 대비</th>
+        <th data-k="best" class="num">최고</th><th>상위 앱</th>
+      </tr></thead>
+      <tbody id="rankBody"></tbody>
+    </table>
+    <p class="note">순위는 Apple 공개 검색 API 상위 200개 기준이에요. 실제 App Store 검색 화면과 다를 수 있어서 절대값보다 변화로 읽어 주세요. 행을 누르면 아래 그래프에서 그 키워드가 강조돼요.</p>
+  </div>
+
+  <div class="card">
+    <h2>순위 추이</h2>
+    <div id="chart"></div>
+  </div>
+
+  <div class="card" id="storeCard" hidden>
+    <h2 id="storeTitle">App Store 노출·다운로드</h2>
+    <table><thead><tr><th>날짜</th><th class="num">노출</th><th class="num">검색 노출</th><th class="num">페이지 조회</th>
+      <th class="num">첫 다운로드</th><th class="num">재다운로드</th><th class="num">전환</th></tr></thead>
+      <tbody id="storeBody"></tbody></table>
+    <p class="note">App Store Connect 분석 리포트예요. Apple 집계가 2~3일 늦게 들어와서 최근 며칠은 비어 있어요. 전환은 첫 다운로드 ÷ 노출이에요.</p>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2 id="metaTitle">저장소에 준비된 문구</h2>
+      <div id="meta"></div>
+    </div>
+    <div class="card">
+      <h2>평점</h2>
+      <table><thead><tr><th>나라</th><th class="num">평점 수</th><th class="num">이전 대비</th><th class="num">평균</th></tr></thead>
+        <tbody id="ratingBody"></tbody></table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>변경 기록</h2>
+    <ul class="log" id="log"></ul>
+  </div>
+</main>
+
+<script>
+// tntworks 가 ?theme=light|dark 로 테마를 넘긴다
+const THEME = new URLSearchParams(location.search).get("theme");
+if (THEME === "light" || THEME === "dark") document.documentElement.dataset.theme = THEME;
+const DATA = /*__DATA__*/null;
+const S = DATA.snapshots;
+const NAMES = { kr: "한국", us: "미국", jp: "일본", gb: "영국", ca: "캐나다", au: "호주", de: "독일", fr: "프랑스", es: "스페인", cn: "중국", tw: "대만", mx: "멕시코" };
+const LOCALE = { kr: "ko", us: "en-US", gb: "en-GB", jp: "ja", cn: "zh-Hans", tw: "zh-Hant", fr: "fr-FR", es: "es-ES", mx: "es-MX" };
+const OUT = 201; // 200위 밖
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const last = S[S.length - 1], prev = S.length > 1 ? S[S.length - 2] : null;
+let country = Object.keys(DATA.keywords)[0], sortKey = "rank", sortDir = 1, selected = null;
+
+const rankOf = (snap, c, t) => snap?.ranks?.[c]?.[t]?.rank ?? null;
+const fmtRank = (r) => (r == null ? '<span class="mute">200위 밖</span>' : r + "위");
+function delta(c, t) {
+  if (!prev) return null;
+  const a = rankOf(prev, c, t) ?? OUT, b = rankOf(last, c, t) ?? OUT;
+  return a - b; // 양수 = 올라감
+}
+const fmtDelta = (d) => d == null ? '<span class="mute">—</span>' : d === 0 ? '<span class="mute">0</span>'
+  : d > 0 ? `<span class="up">▲ ${d}</span>` : `<span class="down">▼ ${-d}</span>`;
+function best(c, t) {
+  const rs = S.map((s) => rankOf(s, c, t)).filter((r) => r != null);
+  return rs.length ? Math.min(...rs) : null;
+}
+
+function kpis() {
+  let tracked = 0, in200 = 0, in50 = 0, up = 0, down = 0;
+  for (const [c, terms] of Object.entries(DATA.keywords)) for (const t of terms) {
+    tracked++; const r = rankOf(last, c, t);
+    if (r != null) in200++; if (r != null && r <= 50) in50++;
+    const d = delta(c, t); if (d > 0) up++; if (d < 0) down++;
+  }
+  const rt = last.ratings || {}; const total = Object.values(rt).reduce((a, x) => a + (x.count || 0), 0);
+  const items = [
+    [tracked, "추적 중인 키워드"], [in200, "200위 안"], [in50, "50위 안"],
+    [prev ? `▲${up} ▼${down}` : "—", "이전보다 오름·내림"], [total.toLocaleString(), "전체 평점 수"],
+  ];
+  document.getElementById("kpis").innerHTML = items.map(([v, l]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join("");
+  document.getElementById("sub").textContent =
+    `기록 ${S.length}일 · 최근 ${last.date}${prev ? ` (이전 ${prev.date})` : ""}${last.metadata ? ` · 저장소 문구 ${last.metadata.ios_version}` : ""}`;
+}
+
+function tabs() {
+  const el = document.getElementById("tabs");
+  el.innerHTML = Object.keys(DATA.keywords).map((c) =>
+    `<button data-c="${c}" aria-pressed="${c === country}">${NAMES[c] || c}</button>`).join("");
+  el.onclick = (e) => { const c = e.target.dataset?.c; if (c) { country = c; selected = null; render(); } };
+}
+
+function rankTable() {
+  const rows = DATA.keywords[country].map((t) => ({
+    term: t, rank: rankOf(last, country, t), delta: delta(country, t), best: best(country, t),
+    top: last.ranks?.[country]?.[t]?.top || [], err: last.ranks?.[country]?.[t]?.error,
+  }));
+  rows.sort((a, b) => {
+    const v = (x) => sortKey === "term" ? x.term : (x[sortKey] ?? (sortKey === "delta" ? -999 : OUT));
+    return (v(a) > v(b) ? 1 : v(a) < v(b) ? -1 : 0) * sortDir;
+  });
+  document.getElementById("rankTitle").textContent = `키워드 순위 · ${NAMES[country] || country}`;
+  document.getElementById("rankBody").innerHTML = rows.map((r) => `
+    <tr class="row${r.term === selected ? " sel" : ""}" data-t="${esc(r.term)}">
+      <td>${esc(r.term)}${r.err ? ' <span class="chip warn">조회 실패</span>' : ""}</td>
+      <td class="num">${fmtRank(r.rank)}</td><td class="num">${fmtDelta(r.delta)}</td>
+      <td class="num">${r.best == null ? '<span class="mute">—</span>' : r.best + "위"}</td>
+      <td class="top">${r.top.slice(0, 3).map(esc).join(" · ")}</td>
+    </tr>`).join("");
+  document.getElementById("rankBody").onclick = (e) => {
+    const tr = e.target.closest("tr"); if (!tr) return;
+    selected = selected === tr.dataset.t ? null : tr.dataset.t; rankTable(); chart();
+  };
+}
+document.querySelector("thead").onclick = (e) => {
+  const k = e.target.dataset?.k; if (!k) return;
+  sortDir = sortKey === k ? -sortDir : (k === "delta" ? -1 : 1); sortKey = k; rankTable();
+};
+
+function chart() {
+  const el = document.getElementById("chart");
+  const W = 1000, H = 260, L = 44, R = 12, T = 10, B = 26;
+  const xs = S.map((s) => s.date), n = xs.length;
+  const x = (i) => n === 1 ? (L + W - R) / 2 : L + (i * (W - L - R)) / (n - 1);
+  const y = (r) => T + ((Math.min(r ?? OUT, OUT) - 1) / (OUT - 1)) * (H - T - B);
+  let g = "";
+  for (const r of [1, 50, 100, 150, 200]) g += `<line x1="${L}" x2="${W - R}" y1="${y(r)}" y2="${y(r)}" stroke="var(--line)"/><text x="${L - 6}" y="${y(r) + 4}" text-anchor="end">${r}</text>`;
+  g += `<text x="${L - 6}" y="${y(OUT) + 14}" text-anchor="end">밖</text>`;
+  xs.forEach((d, i) => { if (n <= 12 || i % Math.ceil(n / 12) === 0) g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${d.slice(5)}</text>`; });
+  for (const t of DATA.keywords[country]) {
+    const pts = S.map((s, i) => [x(i), y(rankOf(s, country, t))]);
+    const on = selected === t, dim = selected && !on;
+    const col = on ? "var(--accent)" : "var(--mute)";
+    const op = dim ? 0.15 : on ? 1 : 0.55, sw = on ? 3 : 1.5;
+    if (n > 1) g += `<polyline fill="none" stroke="${col}" stroke-width="${sw}" opacity="${op}" points="${pts.map((p) => p.join(",")).join(" ")}"><title>${esc(t)}</title></polyline>`;
+    for (const [px, py] of pts) g += `<circle cx="${px}" cy="${py}" r="${on ? 4 : 2.5}" fill="${col}" opacity="${op}"><title>${esc(t)}</title></circle>`;
+    if (on) { const [px, py] = pts[pts.length - 1]; g += `<text x="${Math.min(px + 6, W - 120)}" y="${py - 6}" style="fill:var(--accent);font-weight:600">${esc(t)}</text>`; }
+  }
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="순위 추이">${g}</svg>` +
+    (n < 2 ? '<p class="note">스냅샷이 하나뿐이라 아직 점만 보여요. 수집을 다시 돌리면 선으로 이어져요.</p>' : "");
+}
+
+function words(s) { return s.toLowerCase().split(/[\s,·|!.:&\-–—]+/).filter(Boolean); }
+function metaPanel() {
+  const loc = LOCALE[country] || "en-US"; const m = last.metadata?.ios?.[loc]; const pm = prev?.metadata?.ios?.[loc];
+  document.getElementById("metaTitle").textContent = `저장소에 준비된 문구 · ${loc}`;
+  if (!last.metadata) { document.getElementById("meta").innerHTML = '<p class="mute">이번 기록에는 메타데이터가 없어요. 수집하는 곳에 catch-ios 저장소가 있어야 이름·부제·키워드를 점검해요.</p>'; return; }
+  if (!m) { document.getElementById("meta").innerHTML = '<p class="mute">이 나라에 맞는 등록정보가 없어요.</p>'; return; }
+  const field = (lbl, v, max, pv) => {
+    const len = [...v].length, pct = Math.min(100, (len / max) * 100);
+    const changed = pm && pv !== v;
+    return `<div class="lbl">${lbl}${changed ? ' <span class="chip new">바뀜</span>' : ""}</div>
+      <div>${esc(v) || '<span class="mute">비어 있음</span>'}<div class="bar"><i style="width:${pct}%"></i></div></div>
+      <div class="num mute">${len}/${max}</div>`;
+  };
+  const kws = m.keywords.split(",").map((k) => k.trim()).filter(Boolean);
+  const pk = pm ? pm.keywords.split(",").map((k) => k.trim()).filter(Boolean) : kws;
+  const nameWords = new Set(words(m.name + " " + m.subtitle));
+  const dup = kws.filter((k) => words(k).every((w) => nameWords.has(w)));
+  const latin = !loc.startsWith("en") && !loc.startsWith("de") && !loc.startsWith("fr") && !loc.startsWith("es")
+    ? kws.filter((k) => /^[a-z0-9 ]+$/i.test(k)) : [];
+  const spaces = /,\s/.test(m.keywords);
+  const chips = kws.map((k) => `<span class="chip${dup.includes(k) ? " warn" : !pk.includes(k) ? " new" : ""}">${esc(k)}</span>`).join("")
+    + pk.filter((k) => !kws.includes(k)).map((k) => `<span class="chip gone">${esc(k)}</span>`).join("");
+  const warns = [];
+  const nameLen = [...m.name].length;
+  if (nameLen < 15) warns.push(`이름이 ${nameLen}자예요. 검색 가중치가 가장 큰 칸이라 핵심 키워드를 넣을 자리가 ${30 - nameLen}자 남아요.`);
+  const kwLen = [...m.keywords].length;
+  if (kwLen < 95) warns.push(`키워드 칸에 ${100 - kwLen}자가 남아요.`);
+  if (dup.length) warns.push(`이름·부제와 겹치는 키워드: ${dup.map(esc).join(", ")}. 겹치는 단어는 다시 넣어도 효과가 없어 자리만 차지해요.`);
+  if (latin.length) warns.push(`영문 키워드: ${latin.map(esc).join(", ")}. 이 등록정보에서 효과가 있는지 확인이 필요해요.`);
+  if (spaces) warns.push("쉼표 뒤 공백이 있어요. 공백도 글자 수에 들어가요.");
+  document.getElementById("meta").innerHTML =
+    `<p class="note">지금 스토어: ${esc(last.ratings?.[country]?.name || "?")} · ${esc(last.ratings?.[country]?.version || "?")}. 아래 문구는 저장소 것이라 아직 출시 전일 수 있어요.</p>
+     <div class="meta">${field("이름", m.name, 30, pm?.name)}${field("부제", m.subtitle, 30, pm?.subtitle)}${field("키워드", m.keywords, 100, pm?.keywords)}</div>
+     <div style="margin-top:10px">${chips}</div>
+     ${warns.map((w) => `<div class="warnbox">${w}</div>`).join("")}
+     <p class="note">노란 칩은 이름·부제와 겹치는 키워드, 초록은 이전 스냅샷 이후 추가, 취소선은 빠진 키워드예요.</p>`;
+}
+
+function ratingTable() {
+  const rt = last.ratings || {}, pr = prev?.ratings || {};
+  const rows = Object.entries(rt).filter(([, v]) => v && v.count > 0).sort((a, b) => b[1].count - a[1].count);
+  document.getElementById("ratingBody").innerHTML = !rows.length ? '<tr><td colspan="4" class="mute">평점 정보가 없어요.</td></tr>' :
+    rows.map(([c, v]) => {
+      const d = pr[c]?.count != null ? v.count - pr[c].count : null;
+      return `<tr><td>${NAMES[c] || c.toUpperCase()}</td><td class="num">${v.count.toLocaleString()}</td>
+        <td class="num">${d == null ? '<span class="mute">—</span>' : d > 0 ? `<span class="up">+${d}</span>` : d < 0 ? `<span class="down">${d}</span>` : '<span class="mute">0</span>'}</td>
+        <td class="num">${v.avg.toFixed(2)}</td></tr>`;
+    }).join("");
+}
+
+function changeLog() {
+  const items = [];
+  // 나라별로 마지막에 확인된 스토어 버전·이름. 조회가 실패한 날을 건너뛰고 비교한다
+  const seen = {};
+  for (const c of Object.keys(DATA.keywords)) for (const f of ["version", "name"]) seen[c + f] = S[0].ratings?.[c]?.[f] || undefined;
+  for (let i = 1; i < S.length; i++) {
+    const a = S[i - 1], b = S[i];
+    for (const [loc, m] of Object.entries(b.metadata?.ios || {})) {
+      const o = a.metadata?.ios?.[loc]; if (!o) continue;
+      for (const [f, lbl] of [["name", "이름"], ["subtitle", "부제"], ["keywords", "키워드"]])
+        if (o[f] !== m[f]) items.push([b.date, `저장소 문구 ${loc} ${lbl}: <span class="chip gone">${esc(o[f])}</span> → <span class="chip new">${esc(m[f])}</span>`]);
+    }
+    const moves = {};
+    for (const c of Object.keys(DATA.keywords)) for (const [f, lbl] of [["version", "버전"], ["name", "이름"]]) {
+      const v = b.ratings?.[c]?.[f]; if (!v) continue;
+      const o = seen[c + f] ?? v; seen[c + f] = v;
+      if (o !== v) (moves[JSON.stringify([lbl, o, v])] ??= []).push(NAMES[c] || c);
+    }
+    for (const [k, where] of Object.entries(moves)) {
+      const [lbl, o, v] = JSON.parse(k);
+      items.push([b.date, `스토어 ${lbl} (${where.map(esc).join(", ")}): <span class="chip gone">${esc(o)}</span> → <span class="chip new">${esc(v)}</span>`]);
+    }
+    for (const [c, terms] of Object.entries(DATA.keywords)) for (const t of terms) {
+      const ra = rankOf(a, c, t), rb = rankOf(b, c, t);
+      const moved = (ra == null) !== (rb == null) || (ra != null && rb != null && Math.abs(ra - rb) >= 20);
+      if (moved) items.push([b.date, `${NAMES[c] || c} "${esc(t)}": ${ra ?? "밖"} → ${rb ?? "밖"}`]);
+    }
+  }
+  document.getElementById("log").innerHTML = items.length
+    ? items.reverse().map(([d, h]) => `<li><span class="mute">${d}</span> ${h}</li>`).join("")
+    : '<li class="mute">아직 비교할 스냅샷이 없어요. 메타데이터가 바뀌거나 순위가 20 이상 움직이면 여기에 쌓여요.</li>';
+}
+
+const STORE = DATA.store || [];
+function storeTable() {
+  document.getElementById("storeCard").hidden = !STORE.length;
+  if (!STORE.length) return;
+  const T = country.toUpperCase(), sum = (d, k) => ["discovery", "downloads"].reduce((a, r) => a + (d[r]?.[T]?.[k] || 0), 0);
+  const rows = STORE.slice(-14).reverse().map((d) => {
+    const v = ["impressions", "impressions_search", "page_views", "downloads", "redownloads"].map((k) => sum(d, k));
+    const cv = v[0] ? (100 * v[3] / v[0]).toFixed(1) + "%" : '<span class="mute">—</span>';
+    return `<tr><td>${d.date}</td>${v.map((n) => `<td class="num">${n.toLocaleString()}</td>`).join("")}<td class="num">${cv}</td></tr>`;
+  });
+  document.getElementById("storeTitle").textContent = `App Store 노출·다운로드 · ${NAMES[country] || country}`;
+  document.getElementById("storeBody").innerHTML = rows.join("");
+}
+
+function render() { tabs(); rankTable(); chart(); storeTable(); metaPanel(); ratingTable(); }
+kpis(); render(); changeLog();
+// tntworks 웹 iframe 높이 맞추기. 단독으로 열었을 때는 parent === window 라 보내지 않는다
+if (parent !== window) {
+  const report = () => parent.postMessage({ type: "tntworks:height", height: document.documentElement.scrollHeight }, "*");
+  new ResizeObserver(report).observe(document.body); report();
+}
+</script>
+</body>
+</html>

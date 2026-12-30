@@ -1,0 +1,1074 @@
+{
+ "date": "2026-12-30",
+ "taken_at": "2026-12-30T06:05:44+00:00",
+ "ranks": {
+  "kr": {
+   "캐치": {
+    "rank": 6,
+    "results": 176,
+    "top": [
+     "캐치테이블",
+     "캐치 - 상위권 채용 플랫폼, 대기업·중견기업 취업",
+     "캐치 Catchy - AI 스크린 캡처 정리 & 관리",
+     "WePlay - 파티게임",
+     "사람인 - 취업 이직 커뮤니티 커리어의 모든 것"
+    ]
+   },
+   "catch": {
+    "rank": 3,
+    "results": 173,
+    "top": [
+     "캐치 - 상위권 채용 플랫폼, 대기업·중견기업 취업",
+     "캐치테이블",
+     "Catch!",
+     "헌트쿡 ~ 재료가 수상햇?! 야생요리 레스토랑 ~",
+     "catch (cat tracker)"
+    ]
+   },
+   "스티커 만들기": {
+    "rank": null,
+    "results": 188,
+    "top": [
+     "StickerShow - 스티커 만들기",
+     "스티키 - 손쉬운 스티커 꼴라쥬",
+     "Stickero: 소리 나는 스티커 만들기",
+     "퍼블로그 사진인화 포토북 굿즈제작 스티커 포토카드",
+     "WhatStick - 스티커 만들기"
+    ]
+   },
+   "스티커 모으기": {
+    "rank": 6,
+    "results": 41,
+    "top": [
+     "sticker: 좋아하는 것 모으기",
+     "줍줍 채집도감: 누끼 사진 스티커",
+     "숙제도장 - 아이 숙제 체크와 도장 모으기",
+     "StickerShow - 스티커 만들기",
+     "칭찬스티커 - 포도알, 사과나무 스티커판, 칭찬스탬프"
+    ]
+   },
+   "스티커 수집": {
+    "rank": 19,
+    "results": 138,
+    "top": [
+     "딴짓도감 - 하루 한 장 스티커 수집",
+     "sticker: 좋아하는 것 모으기",
+     "줍줍: 사물 스캔 & 스티커 콜렉션",
+     "가챠·뽑기 게임·귀여운 이모티콘 만들기·저장 - 스티커",
+     "망그러진 띠부씰 도감 : 망그러진 곰 띠부씰 수집 앱"
+    ]
+   },
+   "사진 스티커": {
+    "rank": null,
+    "results": 174,
+    "top": [
+     "STIT - 내 사진에 취향 한 스푼, 스팃",
+     "스꾸 Seukku",
+     "LINE Camera - 사진 편집",
+     "EPIK 에픽 - AI 사진 & 영상 편집",
+     "PicSee - 사진에 텍스트 추가, 이모티콘 추가할"
+    ]
+   },
+   "스티커 다이어리": {
+    "rank": null,
+    "results": 192,
+    "top": [
+     "하루조각 - 사진 스티커 다이어리",
+     "mote - 사진으로 그리는 그림일기",
+     "캘리어리 - 다꾸 캘린더, 스티커 다이어리 꾸미기",
+     "Twelve: 사진 스티커 다이어리",
+     "한입일기 - 음식 스티커 다이어리"
+    ]
+   },
+   "누끼": {
+    "rank": 125,
+    "results": 184,
+    "top": [
+     "Background Eraser - 사진합성",
+     "Photoroom(포토룸): AI 사진 & 동영상",
+     "Background Eraser 〜 Stickers",
+     "콜라잼 - 어린이집·유치원 템플릿,사진편집",
+     "Picsart 픽스아트 AI 사진 & 동영상 편집"
+    ]
+   },
+   "누끼따기": {
+    "rank": null,
+    "results": 184,
+    "top": [
+     "Background Eraser - 사진합성",
+     "Background Eraser 〜 Stickers",
+     "Picsart 픽스아트 AI 사진 & 동영상 편집",
+     "Photoroom(포토룸): AI 사진 & 동영상",
+     "콜라잼 - 어린이집·유치원 템플릿,사진편집"
+    ]
+   },
+   "배경제거": {
+    "rank": null,
+    "results": 185,
+    "top": [
+     "Background Eraser 〜 Stickers",
+     "Background Eraser - 사진합성",
+     "Photoroom(포토룸): AI 사진 & 동영상",
+     "배경 제거 - 누끼따기, 배경지우기, 지우개",
+     "지우개 - 배경 지우기, 사진 보정 사람 지우기 Fix"
+    ]
+   },
+   "다꾸": {
+    "rank": null,
+    "results": 192,
+    "top": [
+     "트웬티 - 캐릭터 · 일러스트 작가 마켓",
+     "스꾸 Seukku",
+     "굿메모 - 메모·다이어리 템플릿",
+     "다욜 : 다이어리, 캘린더, 일기",
+     "왓띵 - 오직 나만을 위한 다이어리"
+    ]
+   },
+   "사진 달력": {
+    "rank": null,
+    "results": 178,
+    "top": [
+     "레포브 - 일상/영화/책/음악 세상 모든 기록 & 공유",
+     "포키",
+     "데이다이어리 - 일기, 다이어리, 사진일기",
+     "하루한장 - 사진 일기",
+     "나의 배경화면 달력"
+    ]
+   },
+   "사진 일기": {
+    "rank": null,
+    "results": 188,
+    "top": [
+     "레포브 - 일상/영화/책/음악 세상 모든 기록 & 공유",
+     "데이다이어리 - 일기, 다이어리, 사진일기",
+     "카드 다이어리 - 감성 일기, 사진 일기장",
+     "daytile - 사진 일기・가계부",
+     "일기"
+    ]
+   },
+   "취향 기록": {
+    "rank": null,
+    "results": 193,
+    "top": [
+     "Tastify: 취향의 방",
+     "Collecter - 취향·일상 기록",
+     "취향서랍",
+     "차곡차곡 - 나만의 음악 취향 쌓기",
+     "관람도감 - 영화/공연/전시 티켓 기록"
+    ]
+   },
+   "채집": {
+    "rank": 33,
+    "results": 168,
+    "top": [
+     "ChaeZIP - 커플 다이어리, 우정 다이어리",
+     "줍줍: 사물 스캔 & 스티커 콜렉션",
+     "줍줍 채집도감: 누끼 사진 스티커",
+     "채집",
+     "채집보벳따우"
+    ]
+   }
+  },
+  "us": {
+   "catch": {
+    "rank": null,
+    "results": 178,
+    "top": [
+     "Catch: Earn Cash & Claim Money",
+     "catch (cat tracker)",
+     "Catch Up",
+     "Catch A Ride, Jet, Hotel",
+     "Catch: Live Transit & Reports"
+    ]
+   },
+   "photo sticker": {
+    "rank": null,
+    "results": 168,
+    "top": [
+     "Kawaii Photo Editor Stickers",
+     "PicCollage: Magic Photo Editor",
+     "StickerCamera - add cute stickers to photo",
+     "Stickers from Photos",
+     "Sticker Maker + Stickers"
+    ]
+   },
+   "sticker maker": {
+    "rank": null,
+    "results": 179,
+    "top": [
+     "Sticker Maker Studio",
+     "HelloBlink",
+     "Sticker.ly - WASticker",
+     "WhatSticker - Sticker Maker",
+     "Top Stickers Maker - WaSticker"
+    ]
+   },
+   "photo sticker journal": {
+    "rank": null,
+    "results": 179,
+    "top": [
+     "Stikoo · Sticker Journal",
+     "Picala: Photo Sticker Journal",
+     "Cozy Sticker Journal",
+     "Pip & Pocket: Sticker Journal",
+     "SnapJar: Photo Sticker Journal"
+    ]
+   },
+   "sticker journal": {
+    "rank": null,
+    "results": 188,
+    "top": [
+     "Stikoo · Sticker Journal",
+     "Collectsy: Sticker Journal",
+     "Journal - Diary & Planner",
+     "Planner & Journal - Zinnia",
+     "Mininote - Cute note and diary"
+    ]
+   },
+   "sticker collection": {
+    "rank": null,
+    "results": 163,
+    "top": [
+     "Sticker Album 2026",
+     "Figuritas: Sticker Collector",
+     "Sticker Album 2026: StickVault",
+     "My Cat Album: Pet Sticker Game",
+     "Sticker Collector Official"
+    ]
+   },
+   "cut out photo": {
+    "rank": null,
+    "results": 171,
+    "top": [
+     "Magic Eraser Background Editor",
+     "Cut Paste Photos Pro Edit Chop",
+     "Photo Cut Out Editor",
+     "ProKnockOut-Cut Paste Photos",
+     "Cut and Paste: Photos Editor"
+    ]
+   },
+   "photo cutout": {
+    "rank": null,
+    "results": 160,
+    "top": [
+     "Photo Cut Out Editor",
+     "Magic Eraser Background Editor",
+     "Photo Cut: Cutout pro & paste",
+     "ProKnockOut-Cut Paste Photos",
+     "Photo Cut Out Erase Background"
+    ]
+   },
+   "background remover": {
+    "rank": null,
+    "results": 183,
+    "top": [
+     "Magic Eraser Background Editor",
+     "Background Eraser 〜 Stickers",
+     "Background Eraser: AI Remove",
+     "Photoroom: AI Photo & Video",
+     "Picsart AI Photo Editor, Video"
+    ]
+   },
+   "digital scrapbook": {
+    "rank": null,
+    "results": 178,
+    "top": [
+     "Planly - Digital Scrapbook",
+     "Nooka: Scrapbook & Collage",
+     "Tomobook: Digital Scrapbook",
+     "17V28: Creative Carousel",
+     "klora - scrapbook collages"
+    ]
+   },
+   "junk journal": {
+    "rank": null,
+    "results": 182,
+    "top": [
+     "JunkJournal: Digital Journal",
+     "Nooka: Scrapbook & Collage",
+     "DIY Mini Journals",
+     "Dotie: Journal & Scrapbook",
+     "Lembi: my junk journal"
+    ]
+   },
+   "scrapbook": {
+    "rank": null,
+    "results": 183,
+    "top": [
+     "Planly - Digital Scrapbook",
+     "Nooka: Scrapbook & Collage",
+     "SCRL: Photo Collage Maker",
+     "Dotie: Journal & Scrapbook",
+     "Photo Collage Layout Maker"
+    ]
+   },
+   "memory jar": {
+    "rank": null,
+    "results": 148,
+    "top": [
+     "Memory Jar: Gratitude & Joy",
+     "ForgetMeNot: Memory Jars",
+     "1 good thing: memory jar",
+     "Jar of Words",
+     "Yesterdays: Memory Journal"
+    ]
+   },
+   "photo diary": {
+    "rank": null,
+    "results": 186,
+    "top": [
+     "Day One: Daily Journal & Diary",
+     "Molog - Photo Calendar & Diary",
+     "Photo Journal: PicDiary",
+     "Photide: Photo Diary",
+     "Haru Diary - Photo Journal"
+    ]
+   },
+   "photo calendar": {
+    "rank": null,
+    "results": 177,
+    "top": [
+     "Shutterfly: Prints Cards Gifts",
+     "PhotoCalendars - Fast & Easy",
+     "Palendar - Photo Calendar",
+     "Picture Calendar",
+     "Create your own photo calendar"
+    ]
+   }
+  },
+  "jp": {
+   "catch": {
+    "rank": 3,
+    "results": 175,
+    "top": [
+     "CATCHTABLE：人気レストランの順番待ち・予約",
+     "KATCHアプリ",
+     "Catch!",
+     "釣りオン！",
+     "Catch Up"
+    ]
+   },
+   "シール帳": {
+    "rank": null,
+    "results": 197,
+    "top": [
+     "えもじる",
+     "ポケシル ~ ポケットシールちょう ~",
+     "デジタルシール帳",
+     "ぺたこれ - シール作成＆交換アプリ",
+     "シール帳 - どろっぷち"
+    ]
+   },
+   "シール作成": {
+    "rank": null,
+    "results": 176,
+    "top": [
+     "コンビニフォト！コンビニ印刷アプリで写真をかんたんにプリント",
+     "シール・ステッカー手帳 -PETARI -",
+     "コンビニシール倶楽部",
+     "Canva(キャンバ): 画像・動画編集 & AIデザイン",
+     "Seel（シール）- シールやオリジナルグッズを作成・印刷"
+    ]
+   },
+   "写真シール": {
+    "rank": null,
+    "results": 187,
+    "top": [
+     "コンビニフォト！コンビニ印刷アプリで写真をかんたんにプリント",
+     "さくっとプリント｜写真の印刷・現像・分割・シール化・文字入れ",
+     "みんなのシール",
+     "推しミニフォト - 写真を小さく印刷",
+     "印刷 ぴったり - 実寸サイズで写真印刷・原寸プリント"
+    ]
+   },
+   "ステッカー作成": {
+    "rank": null,
+    "results": 177,
+    "top": [
+     "オリジナルステッカー作成 ステッカーラボ.com",
+     "Canva(キャンバ): 画像・動画編集 & AIデザイン",
+     "コンビニシール倶楽部",
+     "Sticksy作成 – ステッカー",
+     "ファミマネットワークプリント"
+    ]
+   },
+   "切り抜き": {
+    "rank": null,
+    "results": 167,
+    "top": [
+     "背景透過 写真合成 - 合成スタジオ",
+     "背景透明化",
+     "合成写真 PhotoLayers",
+     "Photoroom（フォトルーム）：AI写真＆動画",
+     "Picsart (ピクスアート) 写真加工&動画編集アプリ"
+    ]
+   },
+   "写真日記": {
+    "rank": null,
+    "results": 180,
+    "top": [
+     "シンプル日記 - 写真を貼れる日記帳ダイアリー",
+     "いつログ 日記 × 写真",
+     "Orlo - 写真とカレンダーで続く日記 -",
+     "今日、記録 - 1日1枚の写真日記",
+     "SNS風日記・メモ帳 シークログ - 秘密の独り言や推し活"
+    ]
+   },
+   "写真カレンダー": {
+    "rank": null,
+    "results": 182,
+    "top": [
+     "いつログ 日記 × 写真",
+     "ピクトリンク カレンダー シンプルかわいいスケジュールアプリ",
+     "Orlo - 写真とカレンダーで続く日記 -",
+     "デザイン日記",
+     "カレンダー・フォトブック・はがき作成 TOLOT（トロット）"
+    ]
+   },
+   "シール日記": {
+    "rank": null,
+    "results": 196,
+    "top": [
+     "思い出シール日記 1日1ページ手帳 - PetaDay",
+     "Calliary - デコ手帳・シールカレンダー・日記",
+     "Twelve: 写真シール日記",
+     "Nostie: レトロでかわいい日記とメモ帳",
+     "Hibi 手帳カレンダー：かわいい絵日記"
+    ]
+   },
+   "推し活": {
+    "rank": null,
+    "results": 196,
+    "top": [
+     "推シラセ - 推し活・推しの最新情報",
+     "推して何日？ 今日も推してるあなたに、推し活記録はこれひとつ",
+     "推し活・グッズ管理 - MeMory",
+     "推し活ログ - 推しカレンダー・グッズ管理",
+     "推し活アプリOshibana  オシバナ 推し始めて 記念日"
+    ]
+   }
+  },
+  "cn": {
+   "catch": {
+    "rank": 5,
+    "results": 152,
+    "top": [
+     "CatchME路遇车友",
+     "CATCHTABLE：热门餐厅预订",
+     "catch (cat tracker)",
+     "Catch",
+     "Catch!"
+    ]
+   },
+   "贴纸": {
+    "rank": null,
+    "results": 176,
+    "top": [
+     "猫咪整理师 - 房间造景布置小屋小游戏 超级整理解压收纳达人",
+     "白日梦想屋",
+     "无耳海豹贴纸",
+     "日杂相机",
+     "拼图大闯关—贴纸大作战 经典益智力拼图"
+    ]
+   },
+   "贴纸制作": {
+    "rank": null,
+    "results": 165,
+    "top": [
+     "Tico-贴抠：拼贴｜手帐｜封面图",
+     "Sticko - Sticker Maker & Crop",
+     "ProKnockOut抠图p图修图神器",
+     "贴图相机 - 美食贴纸手账神器",
+     "来福贴贴-实况照片抠图｜Live 图转GIF神器｜贴纸制作"
+    ]
+   },
+   "照片贴纸": {
+    "rank": null,
+    "results": 183,
+    "top": [
+     "Picsee-照片加文字,美图Plog编辑",
+     "日杂相机",
+     "贴图相机 - 美食贴纸手账神器",
+     "圣诞 照片编辑器 - 免费 专业的 相机 贴纸",
+     "黄油相机 - 拍照修图全能相机"
+    ]
+   },
+   "抠图": {
+    "rank": null,
+    "results": 177,
+    "top": [
+     "ProKnockOut抠图p图修图神器",
+     "一卟抠图-AI抠图换背景证件照制作消除笔抠图P图扣图软件",
+     "醒图 - 全能修图神器",
+     "轻松抠图: p图修图美图.图片合成神器",
+     "美图秀秀:视频/图片/Live人像精修工具"
+    ]
+   },
+   "手帐": {
+    "rank": null,
+    "results": 184,
+    "top": [
+     "时光手帐-花样日记笔记本",
+     "念念手帐 - 超治愈的花样笔记本",
+     "手帐罐头:手账日记·贴纸胶带·排版模板·咕卡·装饰贴纸·拼贴",
+     "排版小动物——tinytype你的生活记录小助手",
+     "手帐达人 - 电子手帐软件"
+    ]
+   },
+   "照片日记": {
+    "rank": null,
+    "results": 193,
+    "top": [
+     "海獭日记 - 照片日记·那年今日",
+     "片羽集照片日记软件",
+     "人生笔记Real - 用图文,视频,录音日记一生",
+     "吾记 - 日记本,记事本",
+     "卡片日记 - 日记本·心情日记·私密日记·手账"
+    ]
+   },
+   "咕卡": {
+    "rank": null,
+    "results": 180,
+    "top": [
+     "微手帐 - 电子手账咕卡花样日记本",
+     "安静书游戏咕卡达人DIY-迷彩衣服疊疊乐遊戲！",
+     "BuBu手帐 - 画画电子手帐软件",
+     "电子手帐 - 咕卡贴纸手帐软件",
+     "花花手帐-手帐软件"
+    ]
+   }
+  },
+  "tw": {
+   "catch": {
+    "rank": 61,
+    "results": 186,
+    "top": [
+     "CATCHTABLE：熱門餐廳預訂",
+     "CATCHPLAY+ 線上影音",
+     "SoCatch",
+     "狩獵小廚 -從打獵開始，經營自己的野味餐廳-",
+     "LaiCatch：社群收藏與截圖整理"
+    ]
+   },
+   "貼紙製作": {
+    "rank": null,
+    "results": 180,
+    "top": [
+     "貼紙製作工具 + 貼紙包",
+     "照片編輯 & 影片拼貼 - 完美影像",
+     "ProKnockOut摳圖p圖修圖&圖片編輯,相片編輯+濾鏡",
+     "美圖秀秀：AI 修圖美顏＆影片剪輯",
+     "GIF製作-gif動圖製作器"
+    ]
+   },
+   "照片貼紙": {
+    "rank": null,
+    "results": 185,
+    "top": [
+     "Picsee-照片美圖文字貼圖，相片編輯製作組合",
+     "Vivisticker - IG限動編輯器/字體/貼紙/模板",
+     "peek punch - 照片編輯與拼貼",
+     "PhotoGrid - 照片拼貼 & 影片編輯",
+     "照片編輯 & 影片拼貼 - 完美影像"
+    ]
+   },
+   "貼紙收集": {
+    "rank": null,
+    "results": 173,
+    "top": [
+     "武林英雄傳",
+     "FarmVille 2: Country Escape",
+     "DU Recorder - 螢幕畫面錄影与直播",
+     "幻塔",
+     "Motoo!"
+    ]
+   },
+   "去背": {
+    "rank": null,
+    "results": 187,
+    "top": [
+     "快速照片去背",
+     "Photoroom：AI照片與影片",
+     "Magic Eraser - 輕鬆摳圖, 剪下或移除背景",
+     "去背 - 摳圖",
+     "美圖秀秀：AI 修圖美顏＆影片剪輯"
+    ]
+   },
+   "手帳": {
+    "rank": null,
+    "results": 186,
+    "top": [
+     "微手帳 - 花樣日記本電子手賬咕卡",
+     "Nagi手帳",
+     "手帳達人-電子手帳軟件",
+     "手帳罐頭:手帳日記·貼紙膠帶·排版模板·咕卡·裝飾貼紙·拼貼",
+     "愛鴨手帳-可愛少女系手帳日記本"
+    ]
+   },
+   "照片日記": {
+    "rank": null,
+    "results": 188,
+    "top": [
+     "海獺日記 - 照片日記·那年今日",
+     "簡單日記 - 日常筆記寫作和私人日記本",
+     "Retro — 與朋友分享照片",
+     "卡片日記 - 私密日記本·心情日記·手帳",
+     "Monthly: 自訂行事曆・小工具"
+    ]
+   },
+   "照片日曆": {
+    "rank": null,
+    "results": 180,
+    "top": [
+     "Dailyz : 感性照片日記",
+     "dayframe: aesthetic recap 日曆回顧",
+     "照片日曆 - 在日曆畫面輕鬆保存照片/相簿！",
+     "回憶膠囊：照片日記·時間膠囊·心情日記·那年今日·未來信",
+     "Plated: Meal Photo Diary"
+    ]
+   }
+  },
+  "gb": {
+   "catch": {
+    "rank": null,
+    "results": 179,
+    "top": [
+     "Go Catch Fish",
+     "Catch - Swim Coach & Training",
+     "Catch - Fish Log for Anglers",
+     "catch (cat tracker)",
+     "Catch: Live Transit Departures"
+    ]
+   },
+   "photo sticker": {
+    "rank": null,
+    "results": 185,
+    "top": [
+     "Stickers from Photos",
+     "Kawaii Photo Editor Stickers",
+     "Canva: AI Video & Photo Editor",
+     "StickerCamera - add cute stickers to photo",
+     "PicSee- Add text on photos"
+    ]
+   },
+   "sticker maker": {
+    "rank": null,
+    "results": 179,
+    "top": [
+     "Sticker Maker Studio",
+     "Top Sticker Maker Pack Studio",
+     "Sticker.ly - WASticker",
+     "WhatSticker - Sticker Maker",
+     "Sticker Maker・Emoji & Stickers"
+    ]
+   },
+   "photo sticker diary": {
+    "rank": null,
+    "results": 172,
+    "top": [
+     "PIECY - Photo Sticker Diary",
+     "Photo Sticker Diary - PetaDay",
+     "Pagedrop: Photo Sticker Diary",
+     "mote - Photo Doodle Diary",
+     "Stickery - Sticker Maker"
+    ]
+   },
+   "photo diary": {
+    "rank": null,
+    "results": 196,
+    "top": [
+     "Photo Journal: PicDiary",
+     "Day One: Daily Journal & Diary",
+     "1 Second Everyday: Video Diary",
+     "Photo Diary: Journal with lock",
+     "Picsolo: Photo Diary Album"
+    ]
+   },
+   "scrapbook": {
+    "rank": null,
+    "results": 173,
+    "top": [
+     "Planly - Digital Scrapbook",
+     "Nooka: Scrapbook & Collage",
+     "Photo Collage Maker Scrapbook",
+     "klora - scrapbook collages",
+     "Paper and Petals: Scrapbook"
+    ]
+   },
+   "memory jar": {
+    "rank": null,
+    "results": 125,
+    "top": [
+     "1 good thing: memory jar",
+     "Memory Jar: Gratitude & Joy",
+     "ForgetMeNot: Memory Jars",
+     "Lumhaa: The Memory Jar App",
+     "Memory Jar - Family"
+    ]
+   }
+  },
+  "fr": {
+   "catch": {
+    "rank": 43,
+    "results": 172,
+    "top": [
+     "WWE Mayhem",
+     "Wrestling Revolution 3D",
+     "Véritable championnat de lutte",
+     "WWE SuperCard : Catch & Cartes",
+     "Real Boxing 2"
+    ]
+   },
+   "créer stickers": {
+    "rank": null,
+    "results": 158,
+    "top": [
+     "WhatSticker - Sticker Maker",
+     "StickerGrab: Créer Stickers",
+     "Créer Stickers pour WhatsApp",
+     "Pixtide Créer Stickers Animés",
+     "Créer Stickers Animés avec Son"
+    ]
+   },
+   "stickers photo": {
+    "rank": null,
+    "results": 172,
+    "top": [
+     "PicCollage : Photo Éditeur",
+     "Kawaii photo retouche editeur",
+     "PicSee - Textes Autocollants",
+     "Top Sticker Maker - WaSticker",
+     "Emoji Maker: Stickers & Gif"
+    ]
+   },
+   "autocollant photo": {
+    "rank": null,
+    "results": 180,
+    "top": [
+     "Canva: Montage Photo Vidéo, IA",
+     "PicSee - Textes Autocollants",
+     "PicCollage : Photo Éditeur",
+     "Kawaii photo retouche editeur",
+     "Picsart IA Montage Photo Video"
+    ]
+   },
+   "détourer photo": {
+    "rank": null,
+    "results": 124,
+    "top": [
+     "Photo Effaceur Fond Découpez",
+     "Cutout Booth: Détourer photo",
+     "iCut : Détourer vos photos",
+     "Sticker Editor: Autocollants",
+     "Supprimer fond photo & vidéo"
+    ]
+   },
+   "journal photo": {
+    "rank": null,
+    "results": 194,
+    "top": [
+     "Journal photo : PicDiary",
+     "Day One: Daily Journal & Diary",
+     "Fizzer – Carte postale photo",
+     "Petit Potin - Journal familial",
+     "Famileo – Journal familial"
+    ]
+   },
+   "scrapbooking": {
+    "rank": null,
+    "results": 147,
+    "top": [
+     "Planly - Digital Scrapbook",
+     "Dotie: Journal & Scrapbooking",
+     "Nooka : Scrapbook et collage",
+     "klora - scrapbook collages",
+     "Journal intime: LogLog"
+    ]
+   }
+  },
+  "es": {
+   "catch": {
+    "rank": 81,
+    "results": 176,
+    "top": [
+     "catch (cat tracker)",
+     "AI Catch: Creador de vídeo IA",
+     "Catch - Swim Coach & Training",
+     "Catch: transporte en vivo",
+     "Zombie Catchers - Caza Zombies"
+    ]
+   },
+   "crear stickers": {
+    "rank": null,
+    "results": 180,
+    "top": [
+     "Sticker Maker Studio",
+     "Sticker.ly - WASticker",
+     "WhatSticker - Sticker Maker",
+     "Top Stickers Maker - WaSticker",
+     "Crear Stickers con Sonido"
+    ]
+   },
+   "stickers de fotos": {
+    "rank": null,
+    "results": 176,
+    "top": [
+     "PicCollage: Editor de Fotos",
+     "Sticker.ly - WASticker",
+     "LINE Camera - Editor fotos",
+     "Editor de Fotos Collage Retro",
+     "SCRL: Photo Collage Maker"
+    ]
+   },
+   "diario de stickers": {
+    "rank": null,
+    "results": 180,
+    "top": [
+     "Upshot: Diario de hábitos",
+     "Stikoo · Diario de pegatinas",
+     "17V28: Carrusel & Scrapbook",
+     "Daynote — Diario y pegatinas",
+     "Stickoi - Diario de Stickers"
+    ]
+   },
+   "recortar fotos": {
+    "rank": null,
+    "results": 166,
+    "top": [
+     "Eliminar Fondo - Borrar Fondo",
+     "Cortar y pegar con foto editor",
+     "Foto Background Eraser",
+     "InShot - Editor de vídeo",
+     "Picsart AI: Editor de Fotos IA"
+    ]
+   },
+   "quitar fondo": {
+    "rank": null,
+    "results": 184,
+    "top": [
+     "Foto Background Eraser",
+     "Eliminar Fondo - Borrar Fondo",
+     "Borrar Fondo & Retocar Fotos",
+     "Photoroom: Foto & Vídeo IA",
+     "Quitar Fondo - Recortar fotos"
+    ]
+   },
+   "scrapbook": {
+    "rank": null,
+    "results": 192,
+    "top": [
+     "Planly - Digital Scrapbook",
+     "Nooka: Scrapbook y collage",
+     "17V28: Carrusel & Scrapbook",
+     "klora - scrapbook collages",
+     "Paper"
+    ]
+   }
+  },
+  "mx": {
+   "catch": {
+    "rank": 116,
+    "results": 189,
+    "top": [
+     "catch (cat tracker)",
+     "AI Catch: Creador de video IA",
+     "Catch App Mx",
+     "Catch: transporte en vivo",
+     "CatchCat - Catch Cats"
+    ]
+   },
+   "crear stickers": {
+    "rank": null,
+    "results": 184,
+    "top": [
+     "Sticker Maker Studio",
+     "Sticker.ly - WASticker",
+     "WhatSticker - Sticker Maker",
+     "Top Sticker Maker - WaSticker",
+     "Sticker Maker - Hacer Stickers"
+    ]
+   },
+   "stickers de fotos": {
+    "rank": null,
+    "results": 182,
+    "top": [
+     "Editor de Fotos Collage Retro",
+     "PicCollage: Editor de Fotos",
+     "Collage de Fotos - Collageable",
+     "Sticker.ly - WASticker",
+     "MomentCam: Foto a Caricatura"
+    ]
+   },
+   "recortar fotos": {
+    "rank": null,
+    "results": 175,
+    "top": [
+     "Recortar Fotos - Quitar Fondo",
+     "Background Eraser 〜 Stickers",
+     "Photoroom: Foto & Video IA",
+     "Cortar y pegar con foto editor",
+     "Borrar Fondo & Retocar Fotos"
+    ]
+   },
+   "quitar fondo": {
+    "rank": null,
+    "results": 182,
+    "top": [
+     "Background Eraser 〜 Stickers",
+     "Photoroom: Foto & Video IA",
+     "Borrar Fondo & Retocar Fotos",
+     "Eliminar Fondo: Recortar Fotos",
+     "Background Eraser Remover App"
+    ]
+   },
+   "diario de fotos": {
+    "rank": null,
+    "results": 191,
+    "top": [
+     "Diario de fotos: PicDiary",
+     "Card Diary - Diario de fotos",
+     "Diario Personal con Fotos",
+     "EMMO: Diario y estado de ánimo",
+     "Mi diario - Diario personal"
+    ]
+   },
+   "scrapbook": {
+    "rank": null,
+    "results": 188,
+    "top": [
+     "Nooka: Scrapbook y collage",
+     "Planly - Digital Scrapbook",
+     "Paper",
+     "17V28: Carrusel & Scrapbook",
+     "klora - scrapbook collages"
+    ]
+   }
+  }
+ },
+ "ratings": {
+  "kr": {
+   "avg": 4.41,
+   "count": 56,
+   "name": "Catch!",
+   "version": "1.3"
+  },
+  "us": {
+   "avg": 4.5,
+   "count": 2,
+   "name": "Catch!",
+   "version": "1.3"
+  },
+  "jp": {
+   "avg": 0,
+   "count": 0,
+   "name": "Catch!",
+   "version": "1.3"
+  },
+  "cn": {
+   "avg": 0,
+   "count": 0,
+   "name": "Catch!",
+   "version": "1.3"
+  },
+  "tw": {
+   "avg": 0,
+   "count": 0,
+   "name": "Catch!",
+   "version": "1.3"
+  },
+  "gb": {
+   "avg": 0,
+   "count": 0,
+   "name": "Catch!",
+   "version": "1.3"
+  },
+  "fr": {
+   "avg": 0,
+   "count": 0,
+   "name": "Catch!",
+   "version": "1.3"
+  },
+  "es": {
+   "avg": 0,
+   "count": 0,
+   "name": "Catch!",
+   "version": "1.3"
+  },
+  "mx": {
+   "avg": 0,
+   "count": 0,
+   "name": "Catch!",
+   "version": "1.3"
+  }
+ },
+ "metadata": {
+  "ios_version": "1.3.1",
+  "ios": {
+   "ar-SA": {
+    "name": "Catch! Memory Jar & Stickers",
+    "subtitle": "Shake, Tilt & Toss Your Photos",
+    "keywords": "memories,keepsake,physics,fidget,gravity,moments,happy,joy,little,things,box,capsule,treasure,play"
+   },
+   "en-GB": {
+    "name": "Catch! Photo Sticker Diary",
+    "subtitle": "Scrapbook & Memory Jar",
+    "keywords": "journal,calendar,cut,out,cutout,collection,collect,maker,daily,album,junk,cute,hobby,pic,keepsake"
+   },
+   "en-US": {
+    "name": "Catch! Photo Sticker Journal",
+    "subtitle": "Cut Out & Collect in a Jar",
+    "keywords": "diary,calendar,scrapbook,memory,cutout,collection,maker,junk,daily,album,aesthetic,picture,keepsake"
+   },
+   "es-ES": {
+    "name": "Catch! Diario de stickers",
+    "subtitle": "Recorta fotos y colecciona",
+    "keywords": "pegatinas,álbum,calendario,recortar,foto,crear,quitar,fondo,recuerdos,colección,scrapbook,diaria"
+   },
+   "es-MX": {
+    "name": "Catch! Stickers de tus fotos",
+    "subtitle": "Diario, álbum y calendario",
+    "keywords": "crear,recortar,foto,quitar,fondo,coleccionar,colección,recuerdos,scrapbook,journal,frasco,bonito"
+   },
+   "fr-FR": {
+    "name": "Catch! Journal photo stickers",
+    "subtitle": "Détourer, créer, collectionner",
+    "keywords": "autocollant,calendrier,album,collection,détourage,fond,scrapbooking,souvenirs,quotidien,carnet,bocal"
+   },
+   "ja": {
+    "name": "Catch! 写真でつくるシール帳",
+    "subtitle": "切り抜いて集めるステッカー日記・カレンダー",
+    "keywords": "シール,シール作成,写真シール,写真日記,写真カレンダー,シール日記,集める,切り抜き,背景透過,コレクション,コラージュ,手帳,推し活,図鑑,アルバム,記録,思い出,好きなもの,デコ,かわいい,猫"
+   },
+   "ko": {
+    "name": "Catch! 사진 스티커 만들기 · 수집",
+    "subtitle": "누끼 따서 모으는 스티커 다이어리 & 달력",
+    "keywords": "캐치,모으기,채집,취향,기록,다꾸,누끼따기,배경제거,스크랩북,콜라주,꾸미기,컬렉션,앨범,포토,일기,사진달력,사진일기,일상,폴더,도감,덕질,굿즈,고양이,감성,하루,추억"
+   },
+   "pt-BR": {
+    "name": "Catch! Digital Scrapbook",
+    "subtitle": "Junk Journal from Your Photos",
+    "keywords": "scrapbooking,scrap,collage,journaling,paper,craft,cutouts,sticker,page,decorate,ephemera,cozy,hobby"
+   },
+   "ru": {
+    "name": "Catch! Photo Cutout Stickers",
+    "subtitle": "Lift Subjects from Any Picture",
+    "keywords": "cut,out,background,remove,remover,eraser,transparent,camera,object,custom,create,creator,make,crop"
+   },
+   "vi": {
+    "name": "Catch! Sticker Collection",
+    "subtitle": "Sort Cute Finds into Folders",
+    "keywords": "collector,collect,collecting,hobby,catalog,things,album,organize,favorites,taste,cat,pet,food,coffee"
+   },
+   "zh-Hans": {
+    "name": "Catch! 照片贴纸日记",
+    "subtitle": "抠图做贴纸，收集每日喜欢",
+    "keywords": "手帐,手账,贴纸制作,贴纸收集,照片日历,拼贴,咕卡,剪贴簿,去背景,相册,记录,生活,打卡,可爱,收藏,回忆,日历,文件夹,图鉴,拍照,相机,爱好,猫咪,旅行,素材,装饰"
+   },
+   "zh-Hant": {
+    "name": "Catch! 照片貼紙日記 · 日曆",
+    "subtitle": "去背做貼紙，收集每天的喜歡",
+    "keywords": "手帳,貼紙製作,貼圖製作,貼紙收集,照片日曆,照片日記,拼貼,剪貼簿,去背景,摳圖,相簿,紀錄,生活,可愛,收藏,回憶,資料夾,圖鑑,拍照,相機,興趣,貓咪,旅行,咖啡,裝飾,每日"
+   }
+  }
+ }
+}

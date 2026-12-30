@@ -1,0 +1,9 @@
+{
+  "manifestVersion": 1,
+  "slug": "catch-aso",
+  "name": "Catch ASO",
+  "description": "Catch 앱의 나라별 App Store 키워드 순위·평점을 매일 모아 보여 줍니다",
+  "scopes": ["summary:write", "page:write"],
+  "events": [],
+  "unfurlPatterns": []
+}
