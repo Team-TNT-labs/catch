@@ -41,13 +41,13 @@ BREAKS = {"ko": "스티커", "en-US": "in a", "en-GB": "& Memory", "es-ES": "y c
 # (이름, x, y, 너비, 기울기°) 화면 중앙 기준. 뒤에 있는 것부터.
 # cat = (사진일 때 높이, 스티커가 된 뒤 y, 그때 크기 배율), text = (로고 너비, 부제 글자 크기, 부제 최대 너비)
 FORMATS = {
-    "header": dict(size=(3840, 1646), cat=(590, -455, 0.70), text=(900, 100, 1300), items=[
+    "header": dict(size=(3840, 1646), cat=(590, -560, 0.70), text=(900, 100, 1300), items=[
         (("hexagon", BLUE), -1560, -420, 340, -10), (("square", ORANGE), 1580, 420, 320, 12),
         (("star", PINK), -1560, 390, 340, 14), (("circle", MINT), 1570, -450, 310, 0),
         (("heart", PINK), -800, -540, 310, -14), (("triangle", YELLOW), 820, -540, 320, 12),
         (("circle", PURPLE), -660, 560, 330, 0), ("airpods", 640, 560, 430, 9),
         ("bowl", -1010, -10, 500, -7), ("cybertruck", 1040, -10, 580, 5)]),
-    "search": dict(size=(3840, 2560), cat=(980, -665, 0.68), text=(1200, 132, 1700), items=[
+    "search": dict(size=(3840, 2560), cat=(980, -785, 0.68), text=(1200, 132, 1700), items=[
         (("hexagon", BLUE), -1480, -770, 520, -10), (("square", ORANGE), 1490, 810, 500, 12),
         (("star", PINK), -1470, 830, 540, 14), (("circle", MINT), 1490, -790, 480, 0),
         (("heart", PINK), -760, -890, 470, -14), (("triangle", YELLOW), 780, -890, 480, 12),
