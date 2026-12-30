@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
-"""App Store 헤더(21:9)와 검색 결과(3:2)에 넣을 8초 반복 동영상을 그린다. 글자가 없어 모든 언어에 같이 쓴다.
+"""App Store 헤더(21:9)와 검색 결과(3:2)에 넣을 9초 반복 동영상을 언어별로 그린다.
 
-    uv run --with numpy --with opencv-python-headless store/creative/render.py            # out/header.mp4, out/search.mp4
-    PREVIEW=1 ...                                                                          # 1/4 크기, 15fps
+    U="uv run --with numpy --with opencv-python-headless --with pillow --with resvg-py"
+    $U store/creative/render.py                     # out/<언어>-header.mp4, out/<언어>-search.mp4
+    LANGS=ko,ja PREVIEW=1 $U store/creative/render.py    # 고른 언어만, 1/4 크기, 15fps
 
-사진 찰칵 → 배경이 사라지고 고양이가 스티커가 됨 → 다른 스티커와 폴더 모양이 모임 → 떨어지고 처음으로.
+사진 찰칵 → 고양이가 스티커가 됨 → Catch! 로고와 부제, 다른 스티커가 모임 → 떨어지고 처음으로.
+부제는 store/metadata/app-info 의 문구다. 아래 BREAKS 는 줄을 나눌 자리만 정한다.
+ar-SA, pt-BR, ru, vi 는 스토어 설명이 영어라 스크린샷과 같이 en-US 영상을 쓴다.
 규격: https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications
 """
+import glob
+import io
+import json
 import math
 import os
 import subprocess
@@ -14,29 +20,39 @@ from multiprocessing import Pool
 from pathlib import Path
 import cv2
 import numpy as np
+import resvg_py
+from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).parent
 SRC = HERE.parent / "shots/stickers"
 PREVIEW = bool(os.environ.get("PREVIEW"))
-K, FPS, T = (0.25, 15, 8.0) if PREVIEW else (1.0, 60, 8.0)
+K, FPS, T = (0.25, 15, 9.0) if PREVIEW else (1.0, 60, 9.0)
 LIME = (0xE3, 0xFB, 0x85)
 PURPLE, YELLOW, PINK, BLUE, MINT, ORANGE = (  # 앱의 폴더 색(FolderPalette)
     (0xC4, 0xB0, 0xFF), (0xF6, 0xE5, 0x8D), (0xFF, 0xB6, 0xE1), (0x9A, 0xD0, 0xFF), (0xB5, 0xEA, 0xD7), (0xFF, 0xD8, 0xA8))
 
+PRETENDARD = (str(Path.home() / "Library/Fonts/Pretendard-Bold.otf"), 0)
+PING = next(iter(glob.glob("/System/Library/AssetsV2/com_apple_MobileAsset_Font*/*/AssetData/PingFang.ttc")), "")
+FONTS = {"ja": ("/System/Library/Fonts/ヒラギノ角ゴシック W6.ttc", 0), "zh-Hans": (PING, 11), "zh-Hant": (PING, 10)}
+# 두 번째 줄이 시작되는 글자
+BREAKS = {"ko": "스티커", "en-US": "in a", "en-GB": "& Memory", "es-ES": "y colecciona", "es-MX": "y calendario",
+          "fr-FR": "collectionner", "ja": "ステッカー", "zh-Hans": "收集", "zh-Hant": "收集"}
+
 # (이름, x, y, 너비, 기울기°) 화면 중앙 기준. 뒤에 있는 것부터.
+# cat = (사진일 때 높이, 스티커가 된 뒤 y, 그때 크기 배율), text = (로고 너비, 부제 글자 크기, 부제 최대 너비)
 FORMATS = {
-    "header": dict(size=(3840, 1646), cat=640, items=[
-        (("hexagon", BLUE), -1560, -250, 340, -10), (("square", ORANGE), 1570, 260, 320, 12),
-        (("star", PINK), -1470, 420, 330, 14), (("circle", MINT), 1500, -430, 300, 0),
-        (("heart", PINK), -930, -350, 300, -14), (("triangle", YELLOW), 890, -400, 320, 12),
-        (("circle", PURPLE), -960, 360, 330, 0), ("airpods", 1010, 330, 430, 9),
-        ("bowl", -560, 20, 470, -7), ("cybertruck", 570, -20, 560, 5)]),
-    "search": dict(size=(3840, 2560), cat=1010, items=[
-        (("hexagon", BLUE), -1500, -760, 520, -10), (("square", ORANGE), 1500, 780, 500, 12),
-        (("star", PINK), -1480, 800, 540, 14), (("circle", MINT), 1520, -780, 480, 0),
-        (("heart", PINK), -640, -850, 470, -14), (("triangle", YELLOW), 620, -860, 480, 12),
-        (("circle", PURPLE), -600, 880, 480, 0), ("airpods", 650, 850, 620, 9),
-        ("bowl", -1050, 20, 780, -7), ("cybertruck", 1060, 0, 900, 5)]),
+    "header": dict(size=(3840, 1646), cat=(590, -455, 0.70), text=(900, 100, 1300), items=[
+        (("hexagon", BLUE), -1560, -420, 340, -10), (("square", ORANGE), 1580, 420, 320, 12),
+        (("star", PINK), -1560, 390, 340, 14), (("circle", MINT), 1570, -450, 310, 0),
+        (("heart", PINK), -800, -540, 310, -14), (("triangle", YELLOW), 820, -540, 320, 12),
+        (("circle", PURPLE), -660, 560, 330, 0), ("airpods", 640, 560, 430, 9),
+        ("bowl", -1010, -10, 500, -7), ("cybertruck", 1040, -10, 580, 5)]),
+    "search": dict(size=(3840, 2560), cat=(980, -665, 0.68), text=(1200, 132, 1700), items=[
+        (("hexagon", BLUE), -1480, -770, 520, -10), (("square", ORANGE), 1490, 810, 500, 12),
+        (("star", PINK), -1470, 830, 540, 14), (("circle", MINT), 1490, -790, 480, 0),
+        (("heart", PINK), -760, -890, 470, -14), (("triangle", YELLOW), 780, -890, 480, 12),
+        (("circle", PURPLE), -530, 880, 480, 0), ("airpods", 520, 870, 600, 9),
+        ("bowl", -1290, 30, 720, -7), ("cybertruck", 1310, 10, 760, 5)]),
 }
 
 
@@ -118,6 +134,38 @@ def put(canvas, sp, x, y, scale=1.0, rot=0.0, alpha=1.0):
     v = canvas[y0:y1, x0:x1]; v *= 1 - r[..., 3:]; v += r[..., :3]
 
 
+def black(mask):
+    """마스크(0~255)를 검은 글자 스프라이트로 바꾼다. 튀어나올 때 가장자리가 잘리지 않게 여백을 둔다."""
+    out = np.zeros((*mask.shape, 4), np.float32)
+    out[..., 3] = mask.astype(np.float32) / 255
+    return cv2.copyMakeBorder(out, 4, 4, 4, 4, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
+
+
+def title(spec, lang):
+    """로고 글자와 부제 줄을 [(스프라이트, 중심 x, 중심 y, 나타나는 순서)] 로 만든다."""
+    lw, px, maxw = (v * K for v in spec)
+    svg = (HERE.parents[1] / "Catch/Assets.xcassets/CatchLogo.imageset/logo.svg").read_text()
+    logo = Image.open(io.BytesIO(bytes(resvg_py.svg_to_bytes(svg_string=svg, width=round(lw)))))
+    m = np.array(logo.convert("RGBA"))[..., 3]
+    sub = json.loads((HERE.parent / f"metadata/app-info/{lang}.json").read_text())["subtitle"]
+    k = sub.index(BREAKS[lang]); lines = [sub[:k].strip(), sub[k:].strip()]
+    path, face = FONTS.get(lang, PRETENDARD)
+    while True:
+        f = ImageFont.truetype(path, px, index=face)
+        if max(f.getlength(s) for s in lines) <= maxw: break
+        px -= 1
+    gap, lh = px * 0.62, px * 1.3
+    top = -(m.shape[0] + gap + lh * 2) / 2
+    on = np.flatnonzero(m.max(0) > 0); parts = np.split(on, np.flatnonzero(np.diff(on) > 1) + 1)
+    mid = (on[0] + on[-1] + 1) / 2                # 로고의 실제 잉크를 화면 정가운데에 맞춘다
+    out = [(black(m[:, c[0]:c[-1] + 1]), (c[0] + c[-1] + 1) / 2 - mid, top + m.shape[0] / 2, i * 0.07) for i, c in enumerate(parts)]
+    for i, s in enumerate(lines):
+        w, h = math.ceil(f.getlength(s)) + 8, round(px * 1.5)
+        im = Image.new("L", (w, h)); ImageDraw.Draw(im).text((4, h / 2), s, font=f, fill=255, anchor="lm")
+        out.append((black(np.array(im)), 0, top + m.shape[0] + gap + lh * (i + 0.5), 0.6 + i * 0.12))
+    return out
+
+
 def rounded(w, h, r):
     s = 4; m = np.zeros((h * s, w * s), np.uint8); r *= s
     cv2.rectangle(m, (r, 0), (w * s - r, h * s), 255, -1); cv2.rectangle(m, (0, r), (w * s, h * s - r), 255, -1)
@@ -126,8 +174,8 @@ def rounded(w, h, r):
     return cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
 
 
-def scene(name):
-    f = FORMATS[name]; W, H = (round(v * K) for v in f["size"]); C = f["cat"] * K
+def scene(name, lang):
+    f = FORMATS[name]; W, H = (round(v * K) for v in f["size"]); C = f["cat"][0] * K
     u = C / 640                                   # 고양이 크기에 맞춘 단위
     bg = np.full((H, W, 3), np.array(LIME, np.float32) / 255, np.float32)      # 그러데이션은 압축 뒤 띠가 보여 단색으로 둔다
     cat_raw = load("cat", round(C * 700 / 843))
@@ -149,36 +197,41 @@ def scene(name):
     for i, (n, x, y, w, r) in enumerate(f["items"]):
         w = round(w * K); im = load(n, w) if isinstance(n, str) else shape_rgba(*n, w)
         items.append((sticker(im, B * 0.95), x * K, y * K, r))
-    return dict(W=W, H=H, u=u, C=C, bg=bg, cats=cats, wall=wall, flash=flash, vf=vf, items=items)
+    return dict(W=W, H=H, u=u, C=C, bg=bg, cats=cats, wall=wall, flash=flash, vf=vf, items=items,
+                cat_y=f["cat"][1] * K, cat_s=f["cat"][2], title=title(f["text"], lang))
 
 
 def frame(S, t):
     im = S["bg"].copy(); cx, cy, u, H = S["W"] / 2, S["H"] / 2, S["u"], S["H"]
-    card_in = spring((t - 7.05) / 0.95 * 1.0) if t > 7.05 else 1.0          # 끝에서 카드가 다시 들어와 첫 장면과 이어진다
-    if t > 7.9: card_in += (1 - card_in) * ease((t - 7.9) / 0.1)
-    gone = ease((t - 1.12) / 0.35) if t < 7.05 else 0.0
+    card_in = spring((t - 8.05) / 0.95 * 1.0) if t > 8.05 else 1.0          # 끝에서 카드가 다시 들어와 첫 장면과 이어진다
+    if t > 8.9: card_in += (1 - card_in) * ease((t - 8.9) / 0.1)
+    gone = ease((t - 1.12) / 0.35) if t < 8.05 else 0.0
     # 모였던 스티커: 가운데에서 튀어나와 자리 잡고, 살짝 흔들리다, 아래로 떨어진다
     n = len(S["items"])
     for i, (sp, x, y, r) in enumerate(S["items"]):
         order = (n - 1 - i) * 0.11
-        p = spring((t - 1.75 - order) * 0.95)
-        if t < 1.75 + order: continue
-        sway = ease((t - 3.2) / 0.6) * math.sin((t - 3.2) * 2.2 + i * 1.7)
-        f = max(0.0, t - 6.15 - (i % 5) * 0.07)
+        p = spring((t - 2.2 - order) * 0.95)
+        if t < 2.2 + order: continue
+        sway = ease((t - 3.7) / 0.6) * math.sin((t - 3.7) * 2.2 + i * 1.7)
+        f = max(0.0, t - 7.15 - (i % 5) * 0.07)
         go = clamp(p * 1.0) if p < 1 else p
         dy = -140 * u * f + 0.5 * 6200 * u * f * f if f else 0
-        put(im, sp, cx + x * (0.35 + 0.65 * go), cy + y * (0.35 + 0.65 * go) + sway * 7 * u + dy, max(0, p), r + sway * 2.2 + f * (70 if i % 2 else -70))
-    if t < 1.5 or t > 7.05:
+        put(im, sp, cx + x * (0.6 + 0.4 * go), cy + y * (0.6 + 0.4 * go) + sway * 7 * u + dy, max(0, p), r + sway * 2.2 + f * (70 if i % 2 else -70))
+    for sp, x, y, order in S["title"]:
+        p = spring((t - 1.95 - order) * 1.1)
+        f = max(0.0, t - 7.05 - (0.14 + order * 0.3 if order < 0.6 else (0.72 - order) * 0.5))   # 아래 줄부터 떨어져 글자가 겹치지 않는다
+        put(im, sp, cx + x, cy + y + (1 - p) * 60 * u - 200 * u * f + 0.5 * 6200 * u * f * f, 0.5 + 0.5 * p, 0, clamp((t - 1.95 - order) / 0.12))
+    if t < 1.5 or t > 8.05:
         s = card_in * (1 - 0.12 * gone)
         put(im, S["wall"], cx, cy, s, 0, 1 - gone)
     # 고양이: 사진 속(0.84배, 테두리 없음) → 스티커(테두리, 살짝 들썩)
-    if t < 7.05:
+    if t < 8.05:
         k = clamp((t - 1.12) / 0.38); b = S["cats"][round(12 * ease(k))]
         pop = spring((t - 1.12) * 1.15)
-        s = 0.84 + 0.16 * pop
+        go = ease((t - 1.55) / 0.5); s = (0.84 + 0.16 * pop) * (1 + (S["cat_s"] - 1) * go)
         w = ease((t - 2.6) / 0.6)
-        f = max(0.0, t - 6.05); dy = -260 * u * f + 0.5 * 6200 * u * f * f if f else 0
-        put(im, b, cx, cy + (1 - clamp(pop)) * 0.02 * S["C"] + dy + w * math.sin((t - 2.6) * 1.9) * 5 * u, s, -4 * clamp(pop) + w * math.sin((t - 2.6) * 1.9) * 1.8 + f * 25)
+        f = max(0.0, t - 7.3); dy = -260 * u * f + 0.5 * 6200 * u * f * f if f else 0
+        put(im, b, cx, cy + S["cat_y"] * go + (1 - clamp(pop)) * 0.02 * S["C"] + dy + w * math.sin((t - 2.6) * 1.9) * 5 * u, s, -4 * clamp(pop) + w * math.sin((t - 2.6) * 1.9) * 1.8 + f * 25)
     else:
         put(im, S["cats"][0], cx, cy + 0.02 * S["C"], 0.84 * card_in)
     # 뷰파인더와 플래시
@@ -191,7 +244,7 @@ def frame(S, t):
 
 
 def chunk(a):
-    name, i, k, total = a; S = scene(name); p = HERE / f"out/{name}-{i:02d}.mkv"
+    name, lang, i, k, total = a; S = scene(name, lang); p = HERE / f"out/{lang}-{name}-{i:02d}.mkv"
     e = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{S['W']}x{S['H']}", "-r", str(FPS), "-i", "-",
                           "-c:v", "libx264", "-qp", "0", "-preset", "ultrafast", "-threads", "2", str(p)], stdin=subprocess.PIPE)
     for j in range(total * i // k, total * (i + 1) // k): e.stdin.write(frame(S, j / FPS).tobytes())
@@ -201,11 +254,13 @@ def chunk(a):
 
 if __name__ == "__main__":
     (HERE / "out").mkdir(exist_ok=True); cv2.setNumThreads(1); total = int(FPS * T); k = 8
+    langs = os.environ.get("LANGS", ",".join(BREAKS)).split(",")
     with Pool(k) as pool:
-        for name in FORMATS:
-            parts = pool.map(chunk, [(name, i, k, total) for i in range(k)], 1)
-            lst = HERE / f"out/{name}.txt"; lst.write_text("".join(f"file '{p.name}'\n" for p in parts))
-            subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", str(lst), "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-                            "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-                            "-r", str(FPS), "-movflags", "+faststart", "-an", str(HERE / f"out/{name}{'-preview' if PREVIEW else ''}.mp4")], check=True)
-            for p in [*parts, lst]: p.unlink()
+        for lang in langs:
+            for name in FORMATS:
+                parts = pool.map(chunk, [(name, lang, i, k, total) for i in range(k)], 1)
+                lst = HERE / f"out/{lang}-{name}.txt"; lst.write_text("".join(f"file '{p.name}'\n" for p in parts))
+                subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-i", str(lst), "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
+                                "-c:v", "libx264", "-crf", "16", "-preset", "medium", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+                                "-r", str(FPS), "-movflags", "+faststart", "-an", str(HERE / f"out/{lang}-{name}{'-preview' if PREVIEW else ''}.mp4")], check=True)
+                for p in [*parts, lst]: p.unlink()
