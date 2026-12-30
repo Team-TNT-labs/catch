@@ -185,7 +185,7 @@ struct SettingsView: View {
     }
 
     /// 백업 행 — 무료면 자물쇠를 덧붙여 비활성 의미를 명확히.
-    private func backupRow(_ title: String, icon: String) -> some View {
+    private func backupRow(_ title: LocalizedStringKey, icon: String) -> some View {
         HStack {
             Label(title, systemImage: icon).foregroundStyle(pro.isPro ? Theme.ink : Theme.muted)
             Spacer()

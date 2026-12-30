@@ -114,7 +114,7 @@ struct FolderEditView: View {
         .buttonStyle(.plain)
     }
 
-    private func section<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
+    private func section<C: View>(_ title: LocalizedStringKey, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title).font(.subheadline.bold()).foregroundStyle(Theme.muted)
             content()
