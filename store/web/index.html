@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catch — 세상을 스티커로 모으다</title>
+<meta name="description" content="찍으면 누끼, 모으면 항아리. 세상을 스티커로 수집하는 가장 귀여운 방법.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='black'/%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%23DDFB6B' stroke-width='9'/%3E%3C/svg%3E">
+<style>
+  :root{--lime:#C7E000;--lime-soft:#DDFB6B;--ink:#0e0e0c;--muted:#7c8168;--line:#e9eedb;--bg:#fbfdf2}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 22px}
+  a{color:#5f7a00;text-decoration:none}a:hover{text-decoration:underline}
+  header{position:sticky;top:0;background:rgba(251,253,242,.85);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--line);z-index:10}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:62px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:20px;letter-spacing:-.5px;color:inherit}
+  .logo{width:30px;height:30px;border-radius:9px;background:#0e0e0c;display:grid;place-items:center}
+  .logo svg{width:20px;height:20px}
+  .langbtn{font:inherit;font-weight:600;font-size:13px;color:var(--muted);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+  .hero{text-align:center;padding:84px 0 60px}
+  .hero h1{font-size:46px;font-weight:880;letter-spacing:-1.6px;line-height:1.1}
+  .hero .sub{font-size:18px;color:var(--muted);margin-top:16px}
+  .badge{display:inline-block;margin-top:34px;background:#0e0e0c;color:var(--lime-soft);font-weight:700;font-size:15px;padding:13px 22px;border-radius:999px}
+  .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;padding:30px 0 80px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px}
+  .card .ic{width:46px;height:46px;border-radius:13px;background:var(--lime-soft);display:grid;place-items:center;font-size:24px;margin-bottom:14px}
+  .card h3{font-size:17px;font-weight:760;margin-bottom:6px;letter-spacing:-.3px}
+  .card p{font-size:14.5px;color:var(--muted)}
+  footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--muted);font-size:14px}
+  .flinks{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px}
+  [data-en]{display:none}
+  html[lang="en"] [data-ko]{display:none}
+  html[lang="en"] [data-en]{display:revert}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="brand" href="/">
+    <span class="logo"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="30" fill="none" stroke="#DDFB6B" stroke-width="10"/></svg></span>
+    Catch
+  </a>
+  <button class="langbtn" id="lang" onclick="toggleLang()">English</button>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1><span data-ko>세상을 스티커로<br>모으다</span><span data-en>Collect the world,<br>sticker by sticker</span></h1>
+    <p class="sub"><span data-ko>찍으면 누끼, 모으면 항아리. 가장 귀여운 수집 방법.</span><span data-en>Snap it, cut it out, drop it in your jar. The cutest way to collect.</span></p>
+    <span class="badge">🫧 <span data-ko>App Store에서 곧 만나요</span><span data-en>Coming soon to the App Store</span></span>
+  </section>
+
+  <section class="feat">
+    <div class="card"><div class="ic">📸</div><h3><span data-ko>찍고 누끼</span><span data-en>Snap & cut out</span></h3><p><span data-ko>찍으면 배경이 사라지고 스티커가 됩니다. 전부 기기 안에서.</span><span data-en>Take a photo and the background vanishes into a sticker — all on device.</span></p></div>
+    <div class="card"><div class="ic">🫙</div><h3><span data-ko>항아리에 수집</span><span data-en>Collect in a jar</span></h3><p><span data-ko>모은 스티커가 항아리에 통통 떨어져 쌓여요.</span><span data-en>Your stickers tumble and pile up in a playful jar.</span></p></div>
+    <div class="card"><div class="ic">🗂️</div><h3><span data-ko>폴더로 정리</span><span data-en>Organize in folders</span></h3><p><span data-ko>모양·색을 골라 폴더로 깔끔하게 분류.</span><span data-en>Sort into folders with custom shapes and colors.</span></p></div>
+    <div class="card"><div class="ic">👑</div><h3><span data-ko>Catch Pro</span><span data-en>Catch Pro</span></h3><p><span data-ko>사진앨범 불러오기, 폴더 무제한, 백업까지.</span><span data-en>Import from Photos, unlimited folders, and backup.</span></p></div>
+  </section>
+</main>
+
+<footer><div class="wrap">
+  <div class="flinks">
+    <a href="/privacy.html"><span data-ko>개인정보처리방침</span><span data-en>Privacy Policy</span></a>
+    <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/"><span data-ko>이용약관</span><span data-en>Terms of Use</span></a>
+    <a href="mailto:tntlabgo@gmail.com"><span data-ko>문의</span><span data-en>Support</span></a>
+  </div>
+  © 2026 Gojaehyun · Catch
+</div></footer>
+
+<script>
+function toggleLang(){
+  const en = document.documentElement.lang === 'en';
+  document.documentElement.lang = en ? 'ko' : 'en';
+  document.getElementById('lang').textContent = en ? 'English' : '한국어';
+}
+if((navigator.language||'').toLowerCase().startsWith('en')) toggleLang();
+</script>
+</body>
+</html>
