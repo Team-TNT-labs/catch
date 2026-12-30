@@ -31,6 +31,18 @@ final class LocalizationTests: XCTestCase {
         XCTAssertEqual(Locale.app.language.languageCode?.identifier, "zh")
     }
 
+    func testManagerLocaleFollowsLanguage() {
+        let manager = LocaleManager()
+        defer { manager.set(nil) }
+        for code in ["ko", "fr"] {
+            manager.set(code)
+            XCTAssertEqual(manager.locale.language.languageCode?.identifier, code)
+        }
+        manager.set(nil)
+        XCTAssertEqual(manager.locale.language.languageCode?.identifier,
+                       Bundle.systemLanguage(for: UserDefaults.standard.stringArray(forKey: "AppleLanguages") ?? []))
+    }
+
     func testSystemLanguage() {
         for (device, app) in [(["ko-KR"], "ko"), (["fr-CA"], "fr"), (["es-MX"], "es"), (["zh-Hans-CN"], "zh-Hans"),
                               (["vi-VN"], "en"), (["pt-BR", "ja-JP"], "ja"), (["zh-Hant-TW"], "en"), ([], "en")] {

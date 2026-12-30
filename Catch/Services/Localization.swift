@@ -27,7 +27,7 @@ extension Bundle {
         if let code, let path = Bundle.main.path(forResource: code, ofType: "lproj") {
             target = Bundle(path: path)
         }
-        objc_setAssociatedObject(Bundle.main, &bundleKey, target, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        objc_setAssociatedObject(Bundle.main, &bundleKey, target, .OBJC_ASSOCIATION_RETAIN)
     }
 
     /// 지금 앱 언어의 리소스. `String(localized:)`는 위 스위즐을 거치지 않으므로 `bundle: .app`을 꼭 넘긴다.
@@ -79,9 +79,7 @@ final class LocaleManager: ObservableObject {
         refresh = UUID()
     }
 
-    var locale: Locale {
-        languageCode.map { Locale(identifier: $0) } ?? .autoupdatingCurrent
-    }
+    var locale: Locale { .app }
 }
 
 struct LanguagePickerView: View {
