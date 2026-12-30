@@ -1,0 +1,14 @@
+{
+  "app_id": 6783378379,
+  "countries": {
+    "kr": ["캐치", "catch", "스티커 만들기", "스티커 모으기", "스티커 수집", "사진 스티커", "스티커 다이어리", "누끼", "누끼따기", "배경제거", "다꾸", "사진 달력", "사진 일기", "취향 기록", "채집"],
+    "us": ["catch", "photo sticker", "sticker maker", "photo sticker journal", "sticker journal", "sticker collection", "cut out photo", "photo cutout", "background remover", "digital scrapbook", "junk journal", "scrapbook", "memory jar", "photo diary", "photo calendar"],
+    "jp": ["catch", "シール帳", "シール作成", "写真シール", "ステッカー作成", "切り抜き", "写真日記", "写真カレンダー", "シール日記", "推し活"],
+    "cn": ["catch", "贴纸", "贴纸制作", "照片贴纸", "抠图", "手帐", "照片日记", "咕卡"],
+    "tw": ["catch", "貼紙製作", "照片貼紙", "貼紙收集", "去背", "手帳", "照片日記", "照片日曆"],
+    "gb": ["catch", "photo sticker", "sticker maker", "photo sticker diary", "photo diary", "scrapbook", "memory jar"],
+    "fr": ["catch", "créer stickers", "stickers photo", "autocollant photo", "détourer photo", "journal photo", "scrapbooking"],
+    "es": ["catch", "crear stickers", "stickers de fotos", "diario de stickers", "recortar fotos", "quitar fondo", "scrapbook"],
+    "mx": ["catch", "crear stickers", "stickers de fotos", "recortar fotos", "quitar fondo", "diario de fotos", "scrapbook"]
+  }
+}

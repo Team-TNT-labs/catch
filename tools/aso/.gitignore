@@ -1,0 +1,6 @@
+history/
+logs/
+aso.html
+summary.json
+.env
+__pycache__/
