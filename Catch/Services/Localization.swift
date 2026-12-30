@@ -27,7 +27,28 @@ extension Bundle {
         if let code, let path = Bundle.main.path(forResource: code, ofType: "lproj") {
             target = Bundle(path: path)
         }
-        objc_setAssociatedObject(Bundle.main, &bundleKey, target, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        objc_setAssociatedObject(Bundle.main, &bundleKey, target, .OBJC_ASSOCIATION_RETAIN)
+    }
+
+    /// 지금 앱 언어의 리소스. `String(localized:)`는 위 스위즐을 거치지 않으므로 `bundle: .app`을 꼭 넘긴다.
+    static var app: Bundle { objc_getAssociatedObject(Bundle.main, &bundleKey) as? Bundle ?? .main }
+
+    /// 기기 언어 순서로 앱이 쓸 언어를 고른다. 맞는 언어가 없으면 영어(기본 언어).
+    /// Bundle.main은 실행할 때 고른 언어를 계속 쓰므로, 실행 중 '시스템 기본'으로 되돌릴 때 필요하다.
+    static func systemLanguage(for preferences: [String]) -> String {
+        Bundle.preferredLocalizations(from: Bundle.main.localizations, forPreferences: preferences + ["en"]).first ?? "en"
+    }
+}
+
+extension Locale {
+    /// 지금 앱 언어 + 기기의 지역 설정. `Locale.current`의 언어는 앱을 다시 켜야 바뀐다.
+    static var app: Locale {
+        guard Bundle.app != .main else { return .current }
+        var parts = Locale.Components(locale: .current)
+        let region = Locale.current.region
+        parts.languageComponents = .init(identifier: Bundle.app.bundleURL.deletingPathExtension().lastPathComponent)
+        parts.languageComponents.region = region
+        return Locale(components: parts)
     }
 }
 
@@ -53,21 +74,20 @@ final class LocaleManager: ObservableObject {
             UserDefaults.standard.removeObject(forKey: "AppleLanguages")
             UserDefaults.standard.removeObject(forKey: key)
         }
-        Bundle.setLanguage(code)
+        let system = UserDefaults.standard.stringArray(forKey: "AppleLanguages") ?? []
+        Bundle.setLanguage(code ?? Bundle.systemLanguage(for: system))
         refresh = UUID()
     }
 
-    var locale: Locale {
-        languageCode.map { Locale(identifier: $0) } ?? .autoupdatingCurrent
-    }
+    var locale: Locale { .app }
 }
 
 struct LanguagePickerView: View {
     @ObservedObject var locales: LocaleManager
     @Environment(\.dismiss) private var dismiss
 
-    static let languages: [(code: String?, name: String)] = [
-        (nil, String(localized: "시스템 기본")),
+    static var languages: [(code: String?, name: String)] { [
+        (nil, String(localized: "시스템 기본", bundle: .app)),
         ("en", "English"),
         ("ko", "한국어"),
         ("ja", "日本語"),
@@ -75,10 +95,10 @@ struct LanguagePickerView: View {
         ("es", "Español"),
         ("fr", "Français"),
         ("de", "Deutsch")
-    ]
+    ] }
 
     static func displayName(for code: String?) -> String {
-        languages.first { $0.code == code }?.name ?? String(localized: "시스템 기본")
+        languages.first { $0.code == code }?.name ?? String(localized: "시스템 기본", bundle: .app)
     }
 
     var body: some View {

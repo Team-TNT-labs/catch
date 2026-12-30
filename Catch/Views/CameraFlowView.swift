@@ -34,10 +34,10 @@ final class CameraFlowModel: ObservableObject {
                 withAnimation(.easeInOut(duration: 0.2)) { captured = photo }
                 cutout = try await remover.removeBackground(from: photo)
             } catch BackgroundRemovalError.noSubject {
-                reset(); errorMessage = String(localized: "피사체를 찾지 못했어요. 다시 찍어볼까요?")
+                reset(); errorMessage = String(localized: "피사체를 찾지 못했어요. 다시 찍어볼까요?", bundle: .app)
                 Analytics.capture("cutout_failed", ["source": source])
             } catch {
-                reset(); errorMessage = String(localized: "촬영 실패: \(error.localizedDescription)")
+                reset(); errorMessage = String(localized: "촬영 실패: \(error.localizedDescription)", bundle: .app)
             }
         }
     }
@@ -51,10 +51,10 @@ final class CameraFlowModel: ObservableObject {
                 withAnimation(.easeInOut(duration: 0.2)) { captured = photo }
                 cutout = try await remover.removeBackground(from: photo)
             } catch BackgroundRemovalError.noSubject {
-                reset(); errorMessage = String(localized: "피사체를 찾지 못했어요. 다른 사진을 골라볼까요?")
+                reset(); errorMessage = String(localized: "피사체를 찾지 못했어요. 다른 사진을 골라볼까요?", bundle: .app)
                 Analytics.capture("cutout_failed", ["source": source])
             } catch {
-                reset(); errorMessage = String(localized: "처리 실패: \(error.localizedDescription)")
+                reset(); errorMessage = String(localized: "처리 실패: \(error.localizedDescription)", bundle: .app)
             }
         }
     }
@@ -77,7 +77,7 @@ final class CameraFlowModel: ObservableObject {
                 reset()
                 onCatch(cloud)
             } else {
-                errorMessage = String(localized: "저장에 실패했어요.")
+                errorMessage = String(localized: "저장에 실패했어요.", bundle: .app)
             }
         }
     }

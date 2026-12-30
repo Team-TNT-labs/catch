@@ -376,7 +376,7 @@ struct DaySpreadView: View {
 
     private var title: String {
         let f = DateFormatter()
-        f.locale = .current
+        f.locale = .app
         f.setLocalizedDateFormatFromTemplate("EEEEdMMM")
         return f.string(from: day)
     }
@@ -439,14 +439,16 @@ private final class CalendarModel: ObservableObject {
 
     var monthTitle: String {
         let f = DateFormatter()
-        f.locale = .current
+        f.locale = .app
         f.setLocalizedDateFormatFromTemplate("yMMMM")
         return f.string(from: month)
     }
 
     /// 로케일 기준 요일 머리글(주 시작 요일을 따른다).
     var weekdaySymbols: [String] {
-        let s = cal.shortStandaloneWeekdaySymbols
+        var named = cal
+        named.locale = .app
+        let s = named.shortStandaloneWeekdaySymbols
         let first = cal.firstWeekday - 1
         return Array(s[first...] + s[..<first])
     }

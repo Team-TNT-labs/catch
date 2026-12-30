@@ -139,7 +139,7 @@ final class SceneHolder: ObservableObject {
 
     /// `+` → 편집과 동일한 시트를 "새 폴더"로 띄운다(아직 서버에 없는 임시 폴더).
     func beginCreateFolder() {
-        let placeholder = Folder(id: UUID(), name: String(localized: "새 폴더"), isPublic: true, sort: 0,
+        let placeholder = Folder(id: UUID(), name: String(localized: "새 폴더", bundle: .app), isPublic: true, sort: 0,
                                  shape: 0, color: 0, labelColor: 0)
         creatingFolderId = placeholder.id
         folderToEdit = placeholder
@@ -348,7 +348,7 @@ struct HomeView: View {
             await holder.loadMineIfNeeded()
         }
         // 폴더 추가/편집 시트·삭제 확인은 컨테이너(MainContainerView)에서.
-        .sheet(isPresented: $showPaywall) { PaywallView().environmentObject(pro) }
+        .sheet(isPresented: $showPaywall) { PaywallView().environmentObject(pro).environment(\.locale, .app) }
     }
 
     /// 그리드 보기 — 고정 크기 셀의 스크롤 격자(탭→포커스, 길게눌러 삭제).
