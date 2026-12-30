@@ -1,0 +1,110 @@
+# 한국어 외 스크린샷 문구. compose-intl.py 가 읽는다.
+# capture 는 달력·펼쳐보기 화면을 찍은 앱 언어다. 미국 검색용 현지화(ar-SA, pt-BR, ru, vi)는
+# 스토어 설명이 영어이므로 en-US 이미지를 그대로 쓴다.
+locales:
+  en-US: {copy: en, capture: en-US, font: latin}
+  en-GB: {copy: en, capture: en-GB, font: latin}
+  ar-SA: {copy: en, capture: en-US, font: latin}
+  pt-BR: {copy: en, capture: en-US, font: latin}
+  ru: {copy: en, capture: en-US, font: latin}
+  vi: {copy: en, capture: en-US, font: latin}
+  es-ES: {copy: es-ES, capture: es-ES, font: latin}
+  es-MX: {copy: es-MX, capture: es-MX, font: latin}
+  fr-FR: {copy: fr, capture: fr-FR, font: latin}
+  ja: {copy: ja, capture: ja, font: ja}
+  zh-Hans: {copy: zh-Hans, capture: zh-Hans, font: sc}
+  # 앱이 번체를 지원하지 않아 화면은 실제처럼 영어로 나온다.
+  zh-Hant: {copy: zh-Hant, capture: zh-Hant, font: tc}
+
+copy:
+  en:
+    iphone:
+      hero: ["Collect everything you love"]
+      jar: ["Only your favorite things,", "all in one jar."]
+      camera: ["Snap a photo", "and it drops into your jar."]
+      grid: ["Neatly lined up,", "so nice to look back on."]
+      calendar: ["Every sticker on its day,", "right on your calendar."]
+    duo:
+      hero: ["Snap it into a sticker", "The background disappears by itself."]
+      jar: ["Watch them pile up", "Drop stickers into your jar\nand see it fill up."]
+      grid: ["See your whole collection", "Every sticker in one grid."]
+      calendar: ["Now on your calendar", "Stickers appear on the day\nyou caught them."]
+      spread: ["Open up any day", "Tap a date to see its stickers\nand pick the one to show."]
+  es-ES:
+    iphone:
+      hero: ["Colecciona todo lo que te gusta"]
+      jar: ["Solo lo que más te gusta,", "todo en un frasco."]
+      camera: ["Haz una foto", "y caerá en tu frasco."]
+      grid: ["Todo bien ordenado,", "da gusto verlo."]
+      calendar: ["Cada sticker en su día,", "en tu calendario."]
+    duo:
+      hero: ["De la foto al sticker", "El fondo desaparece solo."]
+      jar: ["Mira cómo se acumulan", "Echa stickers en tu frasco\ny ve cómo se llena."]
+      grid: ["Toda tu colección", "Todos tus stickers de un vistazo."]
+      calendar: ["Ahora en tu calendario", "Cada sticker aparece\nen el día en que lo añadiste."]
+      spread: ["Abre cualquier día", "Toca una fecha para ver sus stickers\ny elige cuál mostrar."]
+  es-MX:
+    iphone:
+      hero: ["Colecciona todo lo que te gusta"]
+      jar: ["Solo lo que más te gusta,", "todo en un frasco."]
+      camera: ["Toma una foto", "y caerá en tu frasco."]
+      grid: ["Todo bien ordenado,", "da gusto verlo."]
+      calendar: ["Cada sticker en su día,", "en tu calendario."]
+    duo:
+      hero: ["De la foto al sticker", "El fondo desaparece solo."]
+      jar: ["Mira cómo se acumulan", "Echa stickers en tu frasco\ny ve cómo se llena."]
+      grid: ["Toda tu colección", "Todos tus stickers de un vistazo."]
+      calendar: ["Ahora en tu calendario", "Cada sticker aparece\nen el día en que lo agregaste."]
+      spread: ["Abre cualquier día", "Toca una fecha para ver sus stickers\ny elige cuál mostrar."]
+  fr:
+    iphone:
+      hero: ["Collectionnez ce que vous aimez"]
+      jar: ["Tout ce que vous aimez,", "dans un seul bocal."]
+      camera: ["Prenez une photo,", "le sticker tombe dans le bocal."]
+      grid: ["Tout est bien rangé,", "un plaisir à regarder."]
+      calendar: ["Chaque sticker à sa date,", "dans votre calendrier."]
+    duo:
+      hero: ["De la photo au sticker", "L’arrière-plan disparaît tout seul."]
+      jar: ["Le bocal se remplit", "Ajoutez vos stickers\net regardez-les s’empiler."]
+      grid: ["Toute votre collection", "Tous vos stickers en un coup d’œil."]
+      calendar: ["Aussi dans votre calendrier", "Chaque sticker apparaît\nà la date où vous l’avez ajouté."]
+      spread: ["Ouvrez une journée", "Touchez une date pour voir ses stickers\net choisir celui à afficher."]
+  ja:
+    iphone:
+      hero: ["好きなもの、ぜんぶ集めよう"]
+      jar: ["好きなものだけを", "びんいっぱいに。"]
+      camera: ["パシャッと撮れば", "すぐにびんの中へ。"]
+      grid: ["きれいに並べて", "眺めるのも楽しい。"]
+      calendar: ["撮った日の日付に", "ステッカーが残ります。"]
+    duo:
+      hero: ["撮ったらすぐステッカー", "背景は自動で消えます。"]
+      jar: ["集めるほど楽しい", "びんにぽとんと入れると\nステッカーが積もっていきます。"]
+      grid: ["集めたものをひと目で", "ぜんぶ並べて見られます。"]
+      calendar: ["カレンダーにも貼れる", "集めたステッカーが\nその日のマスに表示されます。"]
+      spread: ["その日のステッカーを見る", "日付をタップして開き\n表示する1枚を選べます。"]
+  zh-Hans:
+    iphone:
+      hero: ["把喜欢的，全都收集起来"]
+      jar: ["只收喜欢的东西", "装满一整罐。"]
+      camera: ["咔嚓一拍", "马上掉进贴纸罐。"]
+      grid: ["整整齐齐排好", "看着就满足。"]
+      calendar: ["拍下的那一天", "贴纸就留在日历上。"]
+    duo:
+      hero: ["拍完就是贴纸", "背景自动去掉。"]
+      jar: ["越收集越有趣", "把贴纸丢进罐子里\n一张张堆起来。"]
+      grid: ["所有收藏一眼看全", "网格排列，一目了然。"]
+      calendar: ["现在也能贴在日历上", "当天拍的贴纸\n就贴在那一天。"]
+      spread: ["打开那一天的贴纸", "点一下日期就能展开\n选一张显示在日历上。"]
+  zh-Hant:
+    iphone:
+      hero: ["把喜歡的，通通收集起來"]
+      jar: ["只收喜歡的東西", "裝滿一整罐。"]
+      camera: ["喀嚓一拍", "馬上掉進貼紙罐。"]
+      grid: ["整整齊齊排好", "看了就滿足。"]
+      calendar: ["拍下的那一天", "貼紙就留在日曆上。"]
+    duo:
+      hero: ["拍完就是貼紙", "背景自動去除。"]
+      jar: ["越收集越有趣", "把貼紙丟進罐子裡\n一張張堆起來。"]
+      grid: ["所有收藏一次看完", "用格狀排列，一目了然。"]
+      calendar: ["現在也能貼在日曆上", "當天拍的貼紙\n就貼在那一天。"]
+      spread: ["打開那一天的貼紙", "點一下日期就能展開\n選一張顯示在日曆上。"]
