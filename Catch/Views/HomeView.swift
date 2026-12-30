@@ -139,7 +139,7 @@ final class SceneHolder: ObservableObject {
 
     /// `+` → 편집과 동일한 시트를 "새 폴더"로 띄운다(아직 서버에 없는 임시 폴더).
     func beginCreateFolder() {
-        let placeholder = Folder(id: UUID(), name: String(localized: "새 폴더"), isPublic: true, sort: 0,
+        let placeholder = Folder(id: UUID(), name: String(localized: "새 폴더", bundle: .app), isPublic: true, sort: 0,
                                  shape: 0, color: 0, labelColor: 0)
         creatingFolderId = placeholder.id
         folderToEdit = placeholder

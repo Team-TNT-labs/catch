@@ -6,8 +6,8 @@ enum CameraError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notReady:      return String(localized: "카메라가 아직 준비되지 않았어요.")
-        case .captureFailed: return String(localized: "촬영에 실패했어요. 다시 시도해주세요.")
+        case .notReady:      return String(localized: "카메라가 아직 준비되지 않았어요.", bundle: .app)
+        case .captureFailed: return String(localized: "촬영에 실패했어요. 다시 시도해주세요.", bundle: .app)
         }
     }
 }
