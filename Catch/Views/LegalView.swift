@@ -29,8 +29,8 @@ struct LegalView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
-                    Text(isKorean ? "문의: tntlabgo@gmail.com — Gojaehyun (tntlabs)"
-                                  : "Contact: tntlabgo@gmail.com — Gojaehyun (tntlabs)")
+                    Text(isKorean ? "문의: tntlabgo@gmail.com — (주)티엔티랩스"
+                                  : "Contact: tntlabgo@gmail.com — TNTLABS Co., Ltd.")
                         .font(.footnote).foregroundStyle(Theme.muted).padding(.top, 8)
                     if doc == .privacy, !Analytics.installId.isEmpty {
                         // 길게 눌러 복사 — 통계 삭제를 요청할 때 어느 기록인지 찾는 데 쓴다.
@@ -61,7 +61,7 @@ struct LegalView: View {
 
     private var effective: String {
         switch doc {
-        case .privacy: return isKorean ? "시행일: 2026년 12월 29일" : "Effective: December 29, 2026"
+        case .privacy: return isKorean ? "시행일: 2026년 12월 31일" : "Effective: December 31, 2026"
         case .terms:   return isKorean ? "시행일: 2026년 6월 22일" : "Effective: June 22, 2026"
         }
     }
